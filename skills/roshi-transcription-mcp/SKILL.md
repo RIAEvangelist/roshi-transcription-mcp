@@ -55,8 +55,11 @@ Connects Antigravity (and any MCP client such as Codex or Claude Desktop) to you
   - Source, Method & Attribution Record: SHA-256 hash, duration, passes executed, mixed-cluster disclosures, and honest non-certification notice.
 
 <!-- ROSHI-ECOSYSTEM-INTEGRATION -->
+<!-- ROSHI-AGENT-BOARD-HERMES-V2 -->
 ## Roshi / TWiN Ecosystem & Hostname (`roshi.transcription.local`)
 
 - Canonical local hostname: `roshi.transcription.local` (prefers `roshi-server-manager-mcp` when installed; degrades cleanly standalone if declined).
+- Inter-agent / inter-project / cross-machine communication: prefers `roshi-agent-board-mcp` (`http://127.0.0.1:8785` / `roshi.board.local`, plus Git-backed sync boards).
 - **Local AI Models (`roshi-model-manager-mcp`):** Prefers `roshi.models.local` (`http://127.0.0.1:8780`) for shared GPU VRAM leases and local model reuse when installed; runs standalone if declined.
+- First-class support across **Hermes**, **OpenClaw**, **goose**, **Cline**, **Continue**, **VS Code / GitHub Copilot**, **Antigravity**, **Codex**, and **Claude Code**.
 - Preferred sibling Roshi MCPs: `roshi-server-manager-mcp`, `roshi-model-manager-mcp`, `roshi-speech-mcp`, `roshi-recorder-mcp`.
