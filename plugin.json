@@ -1,0 +1,18 @@
+{
+  "name": "roshi-transcription-mcp",
+  "displayName": "Roshi's Transcription MCP",
+  "version": "0.1.0",
+  "description": "Local GPU Nemotron speaker diarization and multi-pass transcription (Nemotron-3.5, Parakeet TDT v3, optional Whisper) that identifies speakers by name and/or title and generates court-reporter formatted transcripts (PDF, DOCX, line-numbered MD/TXT, SRT).",
+  "author": {
+    "name": "RIAEvangelist (Roshi)",
+    "url": "https://github.com/RIAEvangelist"
+  },
+  "homepage": "https://riaevangelist.github.io/roshi-transcription-mcp/",
+  "repository": "https://github.com/RIAEvangelist/roshi-transcription-mcp",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Run diarization doctor to verify my GPU, Nemotron-3-Diarization, and ASR models",
+    "Transcribe and diarize this court recording, identify speakers by name and title, and generate a court-reporter PDF and DOCX",
+    "Review uncertain turns and update speaker names on my latest transcript job, then re-render the court transcript"
+  ]
+}

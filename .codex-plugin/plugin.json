@@ -1,0 +1,50 @@
+{
+  "name": "roshi-transcription-mcp",
+  "version": "0.1.0",
+  "description": "Local GPU NVIDIA Nemotron-3-Diarization & multi-pass ASR MCP server and workflow skill: automatically identifies speakers by name and/or title and generates court-reporter style transcripts (PDF, DOCX, line-numbered MD/TXT, SRT).",
+  "author": {
+    "name": "RIAEvangelist (Brandon Nozaki Miller)",
+    "url": "https://github.com/RIAEvangelist"
+  },
+  "homepage": "https://riaevangelist.github.io/roshi-transcription-mcp/",
+  "repository": "https://github.com/RIAEvangelist/roshi-transcription-mcp",
+  "license": "MIT",
+  "keywords": [
+    "diarization",
+    "nemotron",
+    "nemo-speech",
+    "parakeet",
+    "transcription",
+    "court-reporter",
+    "mcp",
+    "local-first"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Roshi's Transcription MCP",
+    "shortDescription": "Local GPU Nemotron diarization, speaker name/title ID & court-reporter transcripts",
+    "longDescription": "Run local GPU speaker diarization (NVIDIA Nemotron-3-Diarization) and multi-pass transcription (Nemotron-3.5, Parakeet TDT v3, optional Whisper), automatically identify speakers by name, title, or both with transparent evidence anchors, and render authentic court-reporter transcripts (PDF, DOCX, line-numbered MD/TXT, Word Index, SRT/VTT).",
+    "developerName": "RIAEvangelist (Roshi)",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Run diarization doctor to check my GPU and installed Nemotron/Parakeet models.",
+      "Transcribe and diarize this court audio, identify speakers by name and title, and generate a court-reporter PDF and DOCX.",
+      "Inspect uncertain turns and mixed-cluster warnings on my latest job, apply my speaker corrections, and re-render."
+    ],
+    "websiteURL": "https://riaevangelist.github.io/roshi-transcription-mcp/",
+    "termsOfServiceURL": "https://github.com/RIAEvangelist/roshi-transcription-mcp/blob/main/LICENSE",
+    "brandColor": "#0E7490",
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png",
+    "screenshots": [
+      "./assets/roshi-transcription-mcp-header.png"
+    ],
+    "supportURL": "https://github.com/RIAEvangelist/roshi-transcription-mcp/issues"
+  }
+}

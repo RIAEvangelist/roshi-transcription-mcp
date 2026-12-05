@@ -1,0 +1,22 @@
+{
+  "name": "roshi-transcription-mcp",
+  "version": "0.1.0",
+  "description": "Local GPU NVIDIA Nemotron-3-Diarization & multi-pass ASR MCP server that identifies speakers by name/title and builds court-reporter formatted transcripts (PDF, DOCX, line-numbered MD/TXT, SRT).",
+  "author": {
+    "name": "RIAEvangelist (Roshi)",
+    "url": "https://github.com/RIAEvangelist"
+  },
+  "homepage": "https://riaevangelist.github.io/roshi-transcription-mcp/",
+  "repository": "https://github.com/RIAEvangelist/roshi-transcription-mcp",
+  "license": "MIT",
+  "keywords": [
+    "diarization",
+    "nemotron",
+    "parakeet",
+    "transcription",
+    "court-reporter",
+    "mcp",
+    "local-gpu"
+  ],
+  "mcpServers": "./.claude-plugin/mcp.json"
+}

@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b14">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Real 6m 48s Providence Municipal Court benchmark across 5 local GPU model settings (Whisper large-v3 FP32, FP16, turbo, Parakeet TDT v3 Q8_0, Nemotron-3.5 Q8_0) + Nemotron-3-Diarization with clickable court-reporter PDF page previews.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Real Courtroom Benchmark (5 Models) — Roshi's Transcription MCP</title>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="index.html">
+        <img src="assets/logo.png" alt="" width="38" height="38">
+        <span><strong>Roshi's Transcription MCP</strong><small>v0.1.0 · Local GPU · MCP 2.x</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="benchmarks.html" aria-current="page">Courtroom Benchmark</a></li>
+          <li><a href="workflows.html">Courtroom Workflows</a></li>
+          <li><a href="tools.html">15 MCP Tools &amp; Tech</a></li>
+          <li><a href="https://github.com/RIAEvangelist/roshi-transcription-mcp" target="_blank" rel="noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section-shell">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Real Municipal Court Hearing · 06:48 (408.4s) · NVIDIA RTX 5090 Laptop GPU</p>
+      <h1>One real courtroom hearing. <span>Five local model settings, timed &amp; compared.</span></h1>
+      <p class="lead">
+        Every model setting below was run one at a time on the exact same normalized 16 kHz audio from a public 6 minute 48 second Providence Municipal Court hearing presided over by Chief Judge Frank Caprio. <strong>No third-party audio or video is hosted in this repository</strong>—the original YouTube source is embedded and linked externally below.
+      </p>
+
+      <div class="grid-2">
+        <div class="video-card">
+          <div class="video-frame" data-yt-embed>
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/kDRupe9czr0"
+              title="Caught In Providence — Obey Your Mother (Real Municipal Court Hearing)"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+            <div class="video-local-fallback" data-yt-local-fallback hidden>
+              <span class="pill pill-cyan">06:48 (408.4s) · Real Municipal Court Audio</span>
+              <h3>Caught In Providence — "Obey Your Mother"</h3>
+              <p>YouTube disables embedded playback when opened directly from a local <code>file://</code> path (Error 153). The live embed plays automatically on GitHub Pages or <code>http://localhost</code>.</p>
+              <a class="btn btn-primary" href="https://www.youtube.com/watch?v=kDRupe9czr0" target="_blank" rel="noreferrer">Watch Hearing on YouTube ↗</a>
+            </div>
+          </div>
+          <div class="video-footer-bar">
+            <span>Audio Duration: <strong class="text-gold">06:48 (408.44s)</strong></span>
+            <a class="btn btn-sm" href="https://www.youtube.com/watch?v=kDRupe9czr0" target="_blank" rel="noreferrer">Open on YouTube ↗</a>
+          </div>
+        </div>
+
+        <div class="card card-warm">
+          <span class="role-tag">Benchmark Source &amp; Test Bench</span>
+          <h3>Caught In Providence — "Obey Your Mother"</h3>
+          <ul>
+            <li><strong>External Source</strong>: <a class="link-gold" href="https://www.youtube.com/watch?v=kDRupe9czr0" target="_blank" rel="noreferrer">youtube.com/watch?v=kDRupe9czr0 ↗</a></li>
+            <li><strong>Court</strong>: Municipal Court of the City of Providence, Rhode Island (Hon. Frank Caprio, Chief Judge)</li>
+            <li><strong>Duration</strong>: <code>06:48</code> (<code>408.44</code> seconds) · Multi-speaker courtroom colloquy</li>
+            <li><strong>GPU</strong>: NVIDIA GeForce RTX 5090 Laptop GPU (23.9 GiB VRAM)</li>
+            <li><strong>CPU / OS</strong>: Intel Core Ultra 9 275HX (63.5 GiB RAM) · Windows 11</li>
+            <li><strong>Diarization</strong>: <code>NVIDIA Nemotron-3-Diarization (Q8_0, CUDA)</code> — <strong>4.08 seconds (100.1x realtime)</strong>, 144 segments, auto-identified <code>THE COURT</code> &amp; <code>MR. TOBIN</code> directly from audio without pre-supplying his name.</li>
+            <li><strong>Raw Benchmark JSON</strong>: <a class="link-cyan" href="benchmarks/benchmark_summary.json">benchmark_summary.json</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Side-by-Side Speed &amp; Accuracy Comparison</h2>
+      <p class="lead">
+        All 5 models transcribed the exact same <strong>06:48 (408.44 seconds)</strong> of real courtroom audio. Each model's word-level Levenshtein edit distance (<strong>% Different</strong>) is measured against our highest-precision local baseline (<strong>OpenAI Whisper <code>large-v3</code> FP32</strong>, 1.55B parameters, 32-bit float on CUDA).
+      </p>
+
+      <div class="badge-row">
+        <span class="pill">Transcribed Audio Duration: 06:48 (408.44s)</span>
+        <span class="pill pill-cyan">Diarization: 4.08s (100.1x RT · 144 segments)</span>
+        <span class="pill">GPU: RTX 5090 Laptop (23.9 GiB VRAM)</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model &amp; Precision Setting</th>
+              <th>Params</th>
+              <th>Audio Duration</th>
+              <th>ASR Time</th>
+              <th>End-to-End *(Diar + PDF)*</th>
+              <th>ASR Speed</th>
+              <th>Words</th>
+              <th>% Diff vs. FP32</th>
+              <th>Similarity</th>
+              <th>Pages</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="ref-row">
+              <td><strong>OpenAI Whisper large-v3 (FP32 · CUDA)</strong><br><small class="text-cyan">Reference Ceiling Baseline</small></td>
+              <td>1.55B</td>
+              <td>06:48<br><small class="text-muted">408.4s</small></td>
+              <td><strong>60.90 s</strong></td>
+              <td>65.07 s</td>
+              <td>6.7x RT</td>
+              <td>977</td>
+              <td><strong>0.00%</strong></td>
+              <td><strong>100.00%</strong><div class="bar-track"><div class="bar-fill bar-100"></div></div></td>
+              <td>16</td>
+            </tr>
+            <tr>
+              <td><strong>OpenAI Whisper large-v3 (FP16 · CUDA)</strong><br><small class="text-muted">~2 word edits across 977 words</small></td>
+              <td>1.55B</td>
+              <td>06:48<br><small class="text-muted">408.4s</small></td>
+              <td><strong>72.14 s</strong></td>
+              <td>76.26 s</td>
+              <td>5.7x RT</td>
+              <td>976</td>
+              <td><strong>0.20%</strong></td>
+              <td><strong>99.80%</strong><div class="bar-track"><div class="bar-fill bar-998"></div></div></td>
+              <td>15</td>
+            </tr>
+            <tr>
+              <td><strong>OpenAI Whisper large-v3-turbo (FP16 · CUDA)</strong><br><small class="text-muted">Fast mid-size encoder-decoder</small></td>
+              <td>0.81B</td>
+              <td>06:48<br><small class="text-muted">408.4s</small></td>
+              <td><strong>28.45 s</strong></td>
+              <td>32.57 s</td>
+              <td>14.4x RT</td>
+              <td>991</td>
+              <td><strong>6.35%</strong></td>
+              <td><strong>93.65%</strong><div class="bar-track"><div class="bar-fill bar-936"></div></div></td>
+              <td>16</td>
+            </tr>
+            <tr>
+              <td><strong>NVIDIA Parakeet TDT v3 (Q8_0 · CUDA)</strong><br><small class="text-muted">Offline transducer · captures verbatim fillers</small></td>
+              <td>0.6B</td>
+              <td>06:48<br><small class="text-muted">408.4s</small></td>
+              <td><strong>3.31 s</strong></td>
+              <td><strong>7.43 s</strong></td>
+              <td><strong>123.3x RT</strong></td>
+              <td>982</td>
+              <td><strong>13.41%</strong></td>
+              <td><strong>86.59%</strong><div class="bar-track"><div class="bar-fill bar-866"></div></div></td>
+              <td>15</td>
+            </tr>
+            <tr>
+              <td><strong>NVIDIA Nemotron-3.5 ASR (Q8_0 · CUDA)</strong><br><small class="text-muted">Low-latency streaming RNNT</small></td>
+              <td>0.6B</td>
+              <td>06:48<br><small class="text-muted">408.4s</small></td>
+              <td><strong>7.72 s</strong></td>
+              <td>11.84 s</td>
+              <td><strong>52.9x RT</strong></td>
+              <td>931</td>
+              <td><strong>20.16%</strong></td>
+              <td><strong>79.84%</strong><div class="bar-track"><div class="bar-fill bar-798"></div></div></td>
+              <td>16</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card card-warm mt-md">
+        <h3>What This Benchmark Proves in Practice</h3>
+        <ul>
+          <li><strong>Full FP32 Whisper <code>large-v3</code> beat FP16 in speed on RTX 5090 (60.9s vs. 72.1s)</strong> because word-level DTW timestamp alignment avoids repeated FP16↔FP32 casts on PyTorch CUDA 13—and both agree on <strong>99.80%</strong> of words.</li>
+          <li><strong>NVIDIA Parakeet TDT v3 ran 18x faster (3.31s = 123.3x realtime)</strong>, finishing the entire 6m 48s hearing including diarization and 15-page court PDF in <strong>7.43 seconds</strong>. Its 13.41% difference includes literal filler words (<em>"uh"</em>, <em>"um"</em>) and occasional fast-banter misses—making it the ideal 3-second cross-check model alongside Whisper <code>large-v3</code>!</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Inspect Every Model's Court-Reporter Output</h2>
+      <p class="lead">Click any thumbnail below to open the full-resolution court-reporter page in a zoomable viewer, or download any model's complete PDF, line-numbered Markdown, TXT, or timestamped review transcript.</p>
+
+      <!-- 1. Whisper large-v3 FP32 -->
+      <article class="model-bench-card">
+        <div class="model-bench-head">
+          <div>
+            <span class="role-tag">1 · Reference Accuracy Ceiling</span>
+            <h3>OpenAI Whisper large-v3 (1.55B · FP32 · CUDA)</h3>
+          </div>
+          <div class="cta-row cta-row-tight">
+            <a class="btn btn-primary btn-sm" href="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_COURT.pdf" target="_blank">Full Court PDF (16 pp)</a>
+            <a class="btn btn-sm" href="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_COURT.md" target="_blank">Court MD</a>
+            <a class="btn btn-sm" href="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_COURT.txt" target="_blank">Court TXT</a>
+            <a class="btn btn-sm" href="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_TIMESTAMPED.md" target="_blank">Timestamped MD</a>
+          </div>
+        </div>
+        <div class="metric-strip">
+          <span class="metric-chip">ASR: <strong>60.90 s</strong> (6.7x RT)</span>
+          <span class="metric-chip">Total: <strong>65.07 s</strong></span>
+          <span class="metric-chip">Diff vs. Best: <strong>0.00% (Baseline)</strong></span>
+          <span class="metric-chip">Words: <strong>977</strong> · Turns: <strong>106</strong></span>
+          <span class="metric-chip">Auto-ID: <strong>THE COURT, MR. TOBIN</strong></span>
+        </div>
+        <div class="page-thumbs">
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_page_1.png" data-caption="Whisper large-v3 FP32 — Page 1 (Cover &amp; Appearances)" data-pdf-href="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_COURT.pdf">
+            <img src="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_page_1_thumb.png" alt="Whisper large-v3 FP32 Page 1 thumbnail" loading="lazy">
+            <span>Page 1 · Cover</span>
+          </button>
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_page_3.png" data-caption="Whisper large-v3 FP32 — Page 3 (Opening Colloquy)" data-pdf-href="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_COURT.pdf">
+            <img src="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_page_3_thumb.png" alt="Whisper large-v3 FP32 Page 3 thumbnail" loading="lazy">
+            <span>Page 3 · Opening</span>
+          </button>
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_page_4.png" data-caption="Whisper large-v3 FP32 — Page 4 (Proceedings)" data-pdf-href="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_COURT.pdf">
+            <img src="benchmarks/whisper_large_v3_fp32/whisper_large_v3_fp32_page_4_thumb.png" alt="Whisper large-v3 FP32 Page 4 thumbnail" loading="lazy">
+            <span>Page 4 · Colloquy</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 2. Whisper large-v3 FP16 -->
+      <article class="model-bench-card">
+        <div class="model-bench-head">
+          <div>
+            <span class="role-tag">2 · Half-Precision Full Model</span>
+            <h3>OpenAI Whisper large-v3 (1.55B · FP16 · CUDA)</h3>
+          </div>
+          <div class="cta-row cta-row-tight">
+            <a class="btn btn-primary btn-sm" href="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_COURT.pdf" target="_blank">Full Court PDF (15 pp)</a>
+            <a class="btn btn-sm" href="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_COURT.md" target="_blank">Court MD</a>
+            <a class="btn btn-sm" href="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_COURT.txt" target="_blank">Court TXT</a>
+            <a class="btn btn-sm" href="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_TIMESTAMPED.md" target="_blank">Timestamped MD</a>
+          </div>
+        </div>
+        <div class="metric-strip">
+          <span class="metric-chip">ASR: <strong>72.14 s</strong> (5.7x RT)</span>
+          <span class="metric-chip">Total: <strong>76.26 s</strong></span>
+          <span class="metric-chip">Diff vs. FP32: <strong>0.20%</strong> (99.80% match)</span>
+          <span class="metric-chip">Words: <strong>976</strong> · Turns: <strong>106</strong></span>
+        </div>
+        <div class="page-thumbs">
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_page_1.png" data-caption="Whisper large-v3 FP16 — Page 1 (Cover &amp; Appearances)" data-pdf-href="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_COURT.pdf">
+            <img src="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_page_1_thumb.png" alt="Whisper large-v3 FP16 Page 1 thumbnail" loading="lazy">
+            <span>Page 1 · Cover</span>
+          </button>
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_page_3.png" data-caption="Whisper large-v3 FP16 — Page 3 (Opening Colloquy)" data-pdf-href="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_COURT.pdf">
+            <img src="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_page_3_thumb.png" alt="Whisper large-v3 FP16 Page 3 thumbnail" loading="lazy">
+            <span>Page 3 · Opening</span>
+          </button>
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_page_4.png" data-caption="Whisper large-v3 FP16 — Page 4 (Proceedings)" data-pdf-href="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_COURT.pdf">
+            <img src="benchmarks/whisper_large_v3_fp16/whisper_large_v3_fp16_page_4_thumb.png" alt="Whisper large-v3 FP16 Page 4 thumbnail" loading="lazy">
+            <span>Page 4 · Colloquy</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 3. Whisper large-v3-turbo FP16 -->
+      <article class="model-bench-card">
+        <div class="model-bench-head">
+          <div>
+            <span class="role-tag">3 · High-Speed Turbo Balance</span>
+            <h3>OpenAI Whisper large-v3-turbo (0.81B · FP16 · CUDA)</h3>
+          </div>
+          <div class="cta-row cta-row-tight">
+            <a class="btn btn-primary btn-sm" href="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_COURT.pdf" target="_blank">Full Court PDF (16 pp)</a>
+            <a class="btn btn-sm" href="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_COURT.md" target="_blank">Court MD</a>
+            <a class="btn btn-sm" href="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_COURT.txt" target="_blank">Court TXT</a>
+            <a class="btn btn-sm" href="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_TIMESTAMPED.md" target="_blank">Timestamped MD</a>
+          </div>
+        </div>
+        <div class="metric-strip">
+          <span class="metric-chip">ASR: <strong>28.45 s</strong> (14.4x RT)</span>
+          <span class="metric-chip">Total: <strong>32.57 s</strong></span>
+          <span class="metric-chip">Diff vs. FP32: <strong>6.35%</strong> (93.65% match)</span>
+          <span class="metric-chip">Words: <strong>991</strong></span>
+        </div>
+        <div class="page-thumbs">
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_page_1.png" data-caption="Whisper large-v3-turbo FP16 — Page 1 (Cover &amp; Appearances)" data-pdf-href="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_COURT.pdf">
+            <img src="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_page_1_thumb.png" alt="Whisper turbo Page 1 thumbnail" loading="lazy">
+            <span>Page 1 · Cover</span>
+          </button>
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_page_3.png" data-caption="Whisper large-v3-turbo FP16 — Page 3 (Opening Colloquy)" data-pdf-href="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_COURT.pdf">
+            <img src="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_page_3_thumb.png" alt="Whisper turbo Page 3 thumbnail" loading="lazy">
+            <span>Page 3 · Opening</span>
+          </button>
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_page_4.png" data-caption="Whisper large-v3-turbo FP16 — Page 4 (Proceedings)" data-pdf-href="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_COURT.pdf">
+            <img src="benchmarks/whisper_large_v3_turbo_fp16/whisper_large_v3_turbo_fp16_page_4_thumb.png" alt="Whisper turbo Page 4 thumbnail" loading="lazy">
+            <span>Page 4 · Colloquy</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 4. NVIDIA Parakeet TDT v3 Q8_0 -->
+      <article class="model-bench-card">
+        <div class="model-bench-head">
+          <div>
+            <span class="role-tag">4 · Fastest Offline GPU Transducer (123x Realtime)</span>
+            <h3>NVIDIA Parakeet TDT v3 (0.6B · Q8_0 GGUF · CUDA)</h3>
+          </div>
+          <div class="cta-row cta-row-tight">
+            <a class="btn btn-primary btn-sm" href="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_COURT.pdf" target="_blank">Full Court PDF (15 pp)</a>
+            <a class="btn btn-sm" href="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_COURT.md" target="_blank">Court MD</a>
+            <a class="btn btn-sm" href="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_COURT.txt" target="_blank">Court TXT</a>
+            <a class="btn btn-sm" href="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_TIMESTAMPED.md" target="_blank">Timestamped MD</a>
+          </div>
+        </div>
+        <div class="metric-strip">
+          <span class="metric-chip">ASR: <strong>3.31 s</strong> (123.3x RT)</span>
+          <span class="metric-chip">Total: <strong>7.43 s</strong></span>
+          <span class="metric-chip">Diff vs. FP32: <strong>13.41%</strong> (86.59% match)</span>
+          <span class="metric-chip">Words: <strong>982</strong></span>
+        </div>
+        <div class="page-thumbs">
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_page_1.png" data-caption="NVIDIA Parakeet TDT v3 Q8_0 — Page 1 (Cover &amp; Appearances)" data-pdf-href="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_COURT.pdf">
+            <img src="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_page_1_thumb.png" alt="Parakeet TDT v3 Page 1 thumbnail" loading="lazy">
+            <span>Page 1 · Cover</span>
+          </button>
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_page_3.png" data-caption="NVIDIA Parakeet TDT v3 Q8_0 — Page 3 (Opening Colloquy)" data-pdf-href="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_COURT.pdf">
+            <img src="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_page_3_thumb.png" alt="Parakeet TDT v3 Page 3 thumbnail" loading="lazy">
+            <span>Page 3 · Opening</span>
+          </button>
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_page_4.png" data-caption="NVIDIA Parakeet TDT v3 Q8_0 — Page 4 (Proceedings)" data-pdf-href="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_COURT.pdf">
+            <img src="benchmarks/parakeet_tdt_v3_q8/parakeet_tdt_v3_q8_page_4_thumb.png" alt="Parakeet TDT v3 Page 4 thumbnail" loading="lazy">
+            <span>Page 4 · Colloquy</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 5. NVIDIA Nemotron-3.5 ASR Q8_0 -->
+      <article class="model-bench-card">
+        <div class="model-bench-head">
+          <div>
+            <span class="role-tag">5 · Streaming RNNT (53x Realtime)</span>
+            <h3>NVIDIA Nemotron-3.5 ASR Streaming (0.6B · Q8_0 GGUF · CUDA)</h3>
+          </div>
+          <div class="cta-row cta-row-tight">
+            <a class="btn btn-primary btn-sm" href="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_COURT.pdf" target="_blank">Full Court PDF (16 pp)</a>
+            <a class="btn btn-sm" href="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_COURT.md" target="_blank">Court MD</a>
+            <a class="btn btn-sm" href="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_COURT.txt" target="_blank">Court TXT</a>
+            <a class="btn btn-sm" href="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_TIMESTAMPED.md" target="_blank">Timestamped MD</a>
+          </div>
+        </div>
+        <div class="metric-strip">
+          <span class="metric-chip">ASR: <strong>7.72 s</strong> (52.9x RT)</span>
+          <span class="metric-chip">Total: <strong>11.84 s</strong></span>
+          <span class="metric-chip">Diff vs. FP32: <strong>20.16%</strong> (79.84% match)</span>
+          <span class="metric-chip">Words: <strong>931</strong></span>
+        </div>
+        <div class="page-thumbs">
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_page_1.png" data-caption="NVIDIA Nemotron-3.5 ASR Q8_0 — Page 1 (Cover &amp; Appearances)" data-pdf-href="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_COURT.pdf">
+            <img src="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_page_1_thumb.png" alt="Nemotron-3.5 Page 1 thumbnail" loading="lazy">
+            <span>Page 1 · Cover</span>
+          </button>
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_page_3.png" data-caption="NVIDIA Nemotron-3.5 ASR Q8_0 — Page 3 (Opening Colloquy)" data-pdf-href="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_COURT.pdf">
+            <img src="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_page_3_thumb.png" alt="Nemotron-3.5 Page 3 thumbnail" loading="lazy">
+            <span>Page 3 · Opening</span>
+          </button>
+          <button type="button" class="thumb-btn" data-full-src="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_page_4.png" data-caption="NVIDIA Nemotron-3.5 ASR Q8_0 — Page 4 (Proceedings)" data-pdf-href="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_COURT.pdf">
+            <img src="benchmarks/nemotron_3_5_asr_q8/nemotron_3_5_asr_q8_page_4_thumb.png" alt="Nemotron-3.5 Page 4 thumbnail" loading="lazy">
+            <span>Page 4 · Colloquy</span>
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Native Click-to-Zoom Lightbox -->
+  <dialog id="page-lightbox" class="lightbox" aria-label="Full-size transcript page viewer">
+    <div class="lightbox-bar">
+      <strong data-lb-title>Transcript Page Preview</strong>
+      <div class="lightbox-actions">
+        <a class="btn btn-primary btn-sm" data-lb-pdf href="#" target="_blank">Open Full PDF</a>
+        <a class="btn btn-sm" data-lb-open href="#" target="_blank">Open Full PNG ↗</a>
+        <button type="button" class="btn btn-sm" data-lb-close>Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-body">
+      <img data-lb-img src="" alt="">
+    </div>
+  </dialog>
+
+  <footer class="site-footer section-shell">
+    <span>Roshi's Transcription MCP · Built by <strong>RIAEvangelist (Roshi)</strong> · MIT License</span>
+    <span>
+      <a href="index.html">Overview</a> ·
+      <a href="workflows.html">Workflows</a> ·
+      <a href="tools.html">15 MCP Tools</a>
+    </span>
+  </footer>
+</body>
+</html>

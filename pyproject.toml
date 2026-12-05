@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roshi-transcription-mcp"
+version = "0.1.0"
+description = "Roshi's Transcription MCP — Local GPU NVIDIA Nemotron-3-Diarization & Multi-Pass ASR (Nemotron-3.5 + Parakeet TDT v3 + optional Whisper) MCP server, plugin, and CLI with speaker name/title identification and California court-reporter transcript generation (PDF, DOCX, line-numbered MD/TXT, SRT)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "RIAEvangelist (Roshi)" },
+]
+keywords = [
+    "diarization",
+    "nemotron",
+    "nemo-speech",
+    "parakeet",
+    "transcription",
+    "court-reporter",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "antigravity",
+    "claude",
+    "codex",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Legal Industry",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "mcp>=2.0.0",
+    "reportlab>=4.2.0",
+    "python-docx>=1.1.0",
+    "imageio-ffmpeg>=0.5.1",
+]
+
+[project.urls]
+Homepage = "https://riaevangelist.github.io/roshi-transcription-mcp/"
+Documentation = "https://riaevangelist.github.io/roshi-transcription-mcp/"
+Repository = "https://github.com/RIAEvangelist/roshi-transcription-mcp"
+Issues = "https://github.com/RIAEvangelist/roshi-transcription-mcp/issues"
+
+[project.scripts]
+roshi-transcription-mcp = "diarization_mcp.server:main"
+roshi-transcription-cli = "diarization_mcp.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["diarization_mcp*"]

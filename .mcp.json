@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "roshi-transcription-mcp": {
+      "command": "uvx",
+      "args": [
+        "roshi-transcription-mcp"
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      }
+    }
+  }
+}

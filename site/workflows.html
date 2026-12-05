@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b14">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="How to use Roshi's Transcription MCP in plain English with Antigravity, OpenAI Codex, or Claude Code — zero command-line experience required.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Courtroom Workflows — Roshi's Transcription MCP</title>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="index.html">
+        <img src="assets/logo.png" alt="" width="38" height="38">
+        <span><strong>Roshi's Transcription MCP</strong><small>v0.1.0 · Local GPU · MCP 2.x</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="benchmarks.html">Courtroom Benchmark</a></li>
+          <li><a href="workflows.html" aria-current="page">Courtroom Workflows</a></li>
+          <li><a href="tools.html">15 MCP Tools &amp; Tech</a></li>
+          <li><a href="https://github.com/RIAEvangelist/roshi-transcription-mcp" target="_blank" rel="noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section-shell">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> No Technical Experience Required · Plain-English AI Workflows</p>
+      <h1>Just ask in plain English. <span>Antigravity or Codex does the heavy lifting.</span></h1>
+      <p class="lead">
+        You never need to type terminal flags, memorize tool names, or touch a script. Drop a hearing recording into <strong>Antigravity</strong>, <strong>OpenAI Codex</strong>, or <strong>Claude Code</strong> and talk to it the exact same way you would talk to a skilled paralegal or transcription assistant.
+      </p>
+      <figure class="hero-banner">
+        <img
+          src="assets/roshi-courtroom-review.png"
+          alt="Roshi wearing studio headphones at a mahogany courtroom counsel table reviewing a court-reporter transcript binder with glowing multi-speaker waveforms"
+          width="1376"
+          height="768"
+        >
+      </figure>
+      <div class="reassure-banner">
+        <strong>How it works behind the scenes:</strong> When you ask a plain-English question like <em>"Play me the part where they mention four tickets"</em> or <em>"Change Ms. McBerry to Ms. Mayberry everywhere"</em>, Antigravity or Codex automatically calls the right local transcription tool on your computer—and keeps every audio file 100% private.
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Step 1 · Transcribe a Recording &amp; Identify Who Spoke</h2>
+      <p class="lead">Point your assistant at any audio or video file (MP4, MP3, WAV, M4A, court FTR capture, or Zoom recording). You can even attach a minute order or participant list so names are spelled right on the first try.</p>
+
+      <div class="grid-2">
+        <article class="card card-warm">
+          <span class="role-tag">Example in Antigravity</span>
+          <h3>Start a Court Transcript From a Hearing Video</h3>
+          <div class="chat-example">
+            <div class="chat-head">
+              <span class="client-pill client-pill-gold">Antigravity</span>
+              <span>Local GPU · 100% Private</span>
+            </div>
+            <div class="chat-bubble chat-bubble-user">
+              <span class="chat-role">You</span>
+              Transcribe <code>C:\Hearings\feb19_hearing.mp4</code> into a 28-line court-reporter PDF and an editable Word doc. Use the best model installed on my PC and figure out who each speaker is.
+            </div>
+            <div class="chat-bubble chat-bubble-ai">
+              <span class="chat-role">Antigravity</span>
+              Done! I ran NVIDIA diarization + Whisper large-v3 locally on your GPU and saved your 16-page PDF, editable DOCX, and Word Index.<br>
+              • <strong>Identified automatically:</strong> <code>THE COURT</code> (Judge Caprio), <code>MR. TOBIN</code><br>
+              • <strong>Needs your quick check:</strong> <code>SPEAKER 3</code> (4 turns) and <code>SPEAKER 4</code> (1 turn). Want me to cut short audio clips so you can hear who they are?
+            </div>
+          </div>
+          <details class="cli-disclosure">
+            <summary>Optional: Power-user terminal command</summary>
+            <pre><code>.\transcription-tool.ps1 transcribe "C:\Hearings\feb19_hearing.mp4" --mode court</code></pre>
+          </details>
+        </article>
+
+        <article class="card">
+          <span class="role-tag">Automatic Intelligence Built In</span>
+          <h3>What It Figures Out Automatically</h3>
+          <ul>
+            <li><strong>Self-introductions</strong>: Picks up spoken intros like <em>"My name is Brandon Miller, pro per"</em> or <em>"This is Detective Morales."</em></li>
+            <li><strong>Direct-address replies</strong>: When the judge says <em>"Mr. Tobin, step forward"</em>, it links the next replying voice to <code>MR. TOBIN</code>.</li>
+            <li><strong>Courtroom roles &amp; captions</strong>: Recognizes <code>THE COURT</code>, <code>THE CLERK</code>, and <code>THE REPORTER</code>, plus court name, department, and case number.</li>
+            <li><strong>Mixed-voice warnings</strong>: If two voices accidentally share one cluster, it flags the exact lines instead of silently misattributing them.</li>
+            <li><strong>4 heading styles</strong>: Ask for standard court style (<code>THE COURT:</code>, <code>MR. TOBIN:</code>), title + name, name only, or title only.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Step 2 · Hear Unsure Voices &amp; Check Any Disputed Moment</h2>
+      <p class="lead">Never guess who spoke or what was mumbled. Ask your assistant to pull a 10-second audio clip of any unidentified speaker—or jump straight to a phrase you want to hear with your own ears.</p>
+
+      <div class="grid-2">
+        <article class="card card-warm">
+          <span class="role-tag">Example in OpenAI Codex</span>
+          <h3>Identify Unknown Voices in Seconds</h3>
+          <div class="chat-example">
+            <div class="chat-head">
+              <span class="client-pill">OpenAI Codex</span>
+              <span>Instant Voice Clips</span>
+            </div>
+            <div class="chat-bubble chat-bubble-user">
+              <span class="chat-role">You</span>
+              Cut me a short audio clip of every unidentified speaker from this hearing so I can tell you who they are.
+            </div>
+            <div class="chat-bubble chat-bubble-ai">
+              <span class="chat-role">Codex</span>
+              I saved clean 10-second MP3 clips for the two unsure voices:<br>
+              • <strong>Speaker 3</strong> (<code>03:12–03:22</code>): <em>"He works two jobs, Your Honor..."</em><br>
+              • <strong>Speaker 4</strong> (<code>05:44–05:51</code>): <em>"Right here, Judge."</em><br>
+              Listen and tell me their names or titles whenever you're ready!
+            </div>
+          </div>
+          <details class="cli-disclosure">
+            <summary>Optional: Power-user terminal command</summary>
+            <pre><code>.\transcription-tool.ps1 clip &lt;job_id&gt;</code></pre>
+          </details>
+        </article>
+
+        <article class="card">
+          <span class="role-tag">Example in Antigravity</span>
+          <h3>Listen Back to Any Specific Phrase or Timestamp</h3>
+          <div class="chat-example">
+            <div class="chat-head">
+              <span class="client-pill client-pill-gold">Antigravity</span>
+              <span>Audio + Secondary Model Check</span>
+            </div>
+            <div class="chat-bubble chat-bubble-user">
+              <span class="chat-role">You</span>
+              Play me the part where they talk about "four tickets", and show me what the second AI model heard there too.
+            </div>
+            <div class="chat-bubble chat-bubble-ai">
+              <span class="chat-role">Antigravity</span>
+              Opened the clip from <code>01:14–01:29</code> (Turn 18).<br>
+              • <strong>Primary transcript:</strong> <em>"...you received four parking tickets on Elm Street."</em><br>
+              • <strong>Secondary cross-check:</strong> Matches word-for-word. Let me know if you want to edit any word on that line.
+            </div>
+          </div>
+          <details class="cli-disclosure">
+            <summary>Optional: Power-user terminal command</summary>
+            <pre><code>.\transcription-tool.ps1 listen &lt;job_id&gt; --query "four tickets"</code></pre>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Step 3 · Fix Names, Speakers &amp; Misheard Words in One Sentence</h2>
+      <p class="lead">Every edit is non-destructive (your original raw files stay untouched for auditability) and automatically regenerates your PDF, Word DOCX, and <code>Page:Line</code> Word Index.</p>
+
+      <div class="grid-2">
+        <article class="card card-warm">
+          <span class="role-tag">Example in Antigravity</span>
+          <h3>Rename Speakers, Merge Voices &amp; Fix Spellings Together</h3>
+          <div class="chat-example">
+            <div class="chat-head">
+              <span class="client-pill client-pill-gold">Antigravity</span>
+              <span>Auto-Rebuilds PDF, DOCX &amp; Word Index</span>
+            </div>
+            <div class="chat-bubble chat-bubble-user">
+              <span class="chat-role">You</span>
+              Speaker 3 is Mrs. Tobin (Mother of Respondent). Merge Speaker 4 into Mr. Tobin because that was just him leaning away from the mic. Also fix "Ms. McBerry" to "Ms. Mayberry" everywhere in the transcript.
+            </div>
+            <div class="chat-bubble chat-bubble-ai">
+              <span class="chat-role">Antigravity</span>
+              All updated! I renamed Speaker 3 to <code>MRS. TOBIN</code>, merged Speaker 4 into <code>MR. TOBIN</code>, replaced 6 occurrences of <code>Ms. McBerry</code> → <code>Ms. Mayberry</code>, logged the edits in the audit trail, and rebuilt your PDF, DOCX, and Word Index.
+            </div>
+          </div>
+          <details class="cli-disclosure">
+            <summary>Optional: Power-user terminal commands</summary>
+            <pre><code>.\transcription-tool.ps1 fix-speaker &lt;job_id&gt; --cluster D3 --name "Mrs. Tobin" --merge D4=D1
+.\transcription-tool.ps1 replace &lt;job_id&gt; --find "Ms. McBerry" --replace "Ms. Mayberry"</code></pre>
+          </details>
+        </article>
+
+        <article class="card">
+          <span class="role-tag">Example in OpenAI Codex</span>
+          <h3>Fix One Specific Line After Listening</h3>
+          <div class="chat-example">
+            <div class="chat-head">
+              <span class="client-pill">OpenAI Codex</span>
+              <span>Turn-Level Audit Log</span>
+            </div>
+            <div class="chat-bubble chat-bubble-user">
+              <span class="chat-role">You</span>
+              On page 4 where it says "we will square you in", change that to "we will swear you in" and assign that line to The Clerk instead of The Court.
+            </div>
+            <div class="chat-bubble chat-bubble-ai">
+              <span class="chat-role">Codex</span>
+              Fixed Turn 12 (Page 4, Line 9): updated the text to <em>"We will swear you in."</em>, reassigned it to <code>THE CLERK</code>, kept the untouched raw wording in the revision log, and refreshed all output files.
+            </div>
+          </div>
+          <details class="cli-disclosure">
+            <summary>Optional: Power-user terminal command</summary>
+            <pre><code>.\transcription-tool.ps1 correct &lt;job_id&gt; --turn T0012 --speaker THE_CLERK --text "We will swear you in."</code></pre>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Step 4 · Finalize for Court Reporters (CSRs) &amp; Filing</h2>
+      <p class="lead">Out of the box, drafts include full provenance (an <code>AUTOMATED TRANSCRIPT</code> cover badge, GPU specs, and model pass logs). Once a licensed CSR or reviewer has audited every word, simply tell your assistant what to show or hide.</p>
+
+      <div class="card card-warm">
+        <span class="role-tag">Example in Antigravity or Codex</span>
+        <h3>Customize or Remove Badges, GPU Specs &amp; Technical Provenance</h3>
+        <div class="chat-example">
+          <div class="chat-head">
+            <span class="client-pill client-pill-gold">Antigravity / Codex</span>
+            <span>CSR-Ready Formatting Control</span>
+          </div>
+          <div class="chat-bubble chat-bubble-user">
+            <span class="chat-role">You</span>
+            I have finished auditing every line of this transcript. Please regenerate the 28-line PDF and DOCX without the "AUTOMATED TRANSCRIPT" badge, turn off the GPU specs and AI model details page, and put "Jane Doe, CSR No. 12345" on the Prepared By line.
+          </div>
+          <div class="chat-bubble chat-bubble-ai">
+            <span class="chat-role">Assistant</span>
+            Done! Regenerated your clean 28-line PDF and editable DOCX with <code>Prepared By: Jane Doe, CSR No. 12345</code>, no cover status badge, and no system specs or model details appendix. Your shared <code>Page:Line</code> Word Index has been updated to match.
+          </div>
+        </div>
+        <details class="cli-disclosure">
+          <summary>Optional: Power-user terminal command</summary>
+          <pre><code>.\transcription-tool.ps1 render &lt;job_id&gt; --prepared-by "Jane Doe, CSR No. 12345" --no-badge --no-system-specs --no-model-details</code></pre>
+        </details>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Copy-Paste Prompts You Can Try Today</h2>
+      <p class="lead">Copy any of these straight into <strong>Antigravity</strong>, <strong>Codex</strong>, or <strong>Claude Code</strong> and swap in your own file path.</p>
+
+      <div class="grid-2">
+        <article class="card">
+          <span class="role-tag">For Court Reporters (CSRs)</span>
+          <h3>Fast 28-Line Draft + Editable Word Doc</h3>
+          <p class="prompt-quote" id="prompt-csr">"Transcribe C:\Cases\hearing.wav in court mode with 28 lines per page, give me both PDF and editable DOCX with a Word Index, and list any low-confidence speaker clusters so I can review them."</p>
+          <div class="card-footer-actions">
+            <button class="btn btn-sm" type="button" data-copy-target="#prompt-csr">Copy Prompt</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="role-tag">For Pro Se Litigants</span>
+          <h3>Hearing Audio + Minute Order Name Matching</h3>
+          <p class="prompt-quote" id="prompt-prose">"Transcribe my Zoom hearing at C:\Court\hearing.mp4. Here is the minute order at C:\Court\minute_order.pdf so you get the judge, clerk, and attorney names right. Give me a court PDF with page and line numbers."</p>
+          <div class="card-footer-actions">
+            <button class="btn btn-sm" type="button" data-copy-target="#prompt-prose">Copy Prompt</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="role-tag">For Law Enforcement &amp; Investigators</span>
+          <h3>Private Interview + Unsure Voice Clips</h3>
+          <p class="prompt-quote" id="prompt-le">"Transcribe C:\Evidence\interview_04.m4a locally without uploading anything. Identify the detective and witness, and cut 10-second clips of any voice you aren't 100% sure about."</p>
+          <div class="card-footer-actions">
+            <button class="btn btn-sm" type="button" data-copy-target="#prompt-le">Copy Prompt</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="role-tag">For Agencies &amp; First-Time Users</span>
+          <h3>Check My Computer &amp; Recommend the Best Model</h3>
+          <p class="prompt-quote" id="prompt-check">"Check if my computer is ready for Roshi's Transcription MCP. Tell me what GPU I have, which local transcription model fits best, and install anything missing for me."</p>
+          <div class="card-footer-actions">
+            <button class="btn btn-sm" type="button" data-copy-target="#prompt-check">Copy Prompt</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="index.html#install">Go to 2-Minute Easy Install →</a>
+        <a class="btn" href="benchmarks.html">See Real Courtroom Benchmark &amp; Sample PDFs</a>
+        <a class="btn" href="tools.html">Technical Reference (15 MCP Tools)</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-shell">
+    <span>Roshi's Transcription MCP · Built by <strong>RIAEvangelist (Roshi)</strong> · MIT License</span>
+    <span>
+      <a href="index.html">Overview</a> ·
+      <a href="benchmarks.html">Benchmarks</a> ·
+      <a href="tools.html">15 MCP Tools</a> ·
+      <a href="https://github.com/RIAEvangelist/roshi-transcription-mcp" target="_blank" rel="noreferrer">GitHub</a>
+    </span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.RIAEvangelist/roshi-transcription-mcp",
+  "title": "Roshi's Transcription MCP",
+  "description": "Local GPU diarization, speaker name/title ID, audio clips & court-reporter transcripts.",
+  "version": "0.1.0",
+  "websiteUrl": "https://riaevangelist.github.io/roshi-transcription-mcp/",
+  "repository": {
+    "url": "https://github.com/RIAEvangelist/roshi-transcription-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "roshi-transcription-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

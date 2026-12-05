@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b14">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Roshi's Transcription MCP — 100% local GPU court-grade transcription, speaker name & title identification, audio clip verification, and 25/28-line court-reporter PDF/DOCX transcripts for court reporters, pro se litigants, government agencies, law enforcement, and investigators.">
+  <meta name="robots" content="index, follow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <link rel="canonical" href="https://riaevangelist.github.io/roshi-transcription-mcp/">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <meta name="author" content="RIAEvangelist (Roshi)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Roshi's Transcription MCP">
+  <meta property="og:title" content="Roshi's Transcription MCP — Local GPU Courtroom Transcription &amp; Speaker Identification">
+  <meta property="og:description" content="Turn hearings, interviews, and calls into 25/28-line court-reporter PDF &amp; DOCX transcripts locally with NVIDIA Nemotron-3-Diarization, Whisper large-v3, Parakeet TDT v3, clip verification, and non-destructive corrections.">
+  <meta property="og:url" content="https://riaevangelist.github.io/roshi-transcription-mcp/">
+  <meta property="og:image" content="https://riaevangelist.github.io/roshi-transcription-mcp/assets/og-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://riaevangelist.github.io/roshi-transcription-mcp/assets/og-preview.jpg">
+  <title>Roshi's Transcription MCP — Local GPU Courtroom Transcription &amp; Speaker ID</title>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="index.html" aria-current="page">
+        <img src="assets/logo.png" alt="" width="38" height="38">
+        <span><strong>Roshi's Transcription MCP</strong><small>v0.1.0 · Local GPU · MCP 2.x</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html" aria-current="page">Overview</a></li>
+          <li><a href="benchmarks.html">Courtroom Benchmark</a></li>
+          <li><a href="workflows.html">Courtroom Workflows</a></li>
+          <li><a href="tools.html">15 MCP Tools &amp; Tech</a></li>
+          <li><a href="https://github.com/RIAEvangelist/roshi-transcription-mcp" target="_blank" rel="noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section-shell">
+      <figure class="hero-banner">
+        <img
+          src="assets/roshi-transcription-mcp-header.png"
+          alt="Roshi's Transcription MCP — Roshi meditating in a classic mahogany courtroom with glowing multi-speaker audio waveforms and court transcript"
+          width="1376"
+          height="768"
+          fetchpriority="high"
+        >
+      </figure>
+
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> 100% Local GPU · Zero Cloud Upload · Antigravity, Claude Code, Codex &amp; CLI</p>
+      <h1>Court-grade transcription &amp; speaker ID. <span>Private on your own hardware.</span></h1>
+      <p class="lead">
+        Built for court reporters, pro se litigants, government agencies, law enforcement, and investigators who need accurate, speaker-attributed, 25/28-line court-reporter PDF and DOCX transcripts—with instant clip playback, word and speaker corrections, and complete auditability—without ever sending sensitive audio to the cloud.
+      </p>
+
+      <div class="badge-row">
+        <span class="pill">v0.1.0 · MIT License</span>
+        <span class="pill pill-cyan">15 MCP Tools</span>
+        <span class="pill pill-cyan">Up to 123x Realtime on RTX 5090</span>
+        <span class="pill">PDF · DOCX · MD · TXT · SRT · VTT</span>
+        <span class="pill pill-cyan">Windows · macOS · Linux</span>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#install">Install in 2 Minutes ↓</a>
+        <a class="btn" href="benchmarks.html">5-Model Courtroom Benchmark &amp; PDFs →</a>
+        <a class="btn" href="workflows.html">See Plain-English Examples</a>
+        <a class="btn" href="tools.html">15 MCP Tools &amp; Tech</a>
+      </div>
+    </section>
+
+    <section id="install" class="section-shell">
+      <h2>Easy Setup — No Coding Experience Required</h2>
+      <p class="lead">
+        Pick the AI assistant you already use (<strong>Antigravity</strong>, <strong>Codex</strong>, or <strong>Claude Code</strong>). Once connected, you just drop in a courtroom recording and talk to it in plain English—no command-line flags to memorize.
+      </p>
+
+      <div class="install-tabs" role="tablist" aria-label="Choose your AI assistant">
+        <button class="install-tab" type="button" role="tab" aria-selected="true" data-install-tab="antigravity">Antigravity (Easiest)</button>
+        <button class="install-tab" type="button" role="tab" aria-selected="false" data-install-tab="codex">OpenAI Codex</button>
+        <button class="install-tab" type="button" role="tab" aria-selected="false" data-install-tab="claude">Claude Code / Cursor</button>
+        <button class="install-tab" type="button" role="tab" aria-selected="false" data-install-tab="standalone">Windows / macOS / Linux Script</button>
+      </div>
+
+      <!-- Antigravity Tab -->
+      <div class="install-panel" data-install-panel="antigravity">
+        <div class="grid-2">
+          <article class="card card-warm">
+            <span class="role-tag">Option A · Ask Antigravity To Install It For You</span>
+            <h3>Just Paste This One Sentence Into Antigravity</h3>
+            <p>Open Antigravity, paste this prompt into a new chat, and Antigravity handles downloading, installing the plugin, and checking your GPU for you:</p>
+            <div class="copy-wrap">
+              <pre><code id="copy-agy-prompt">Install Roshi's Transcription MCP from https://github.com/RIAEvangelist/roshi-transcription-mcp as an Antigravity plugin and check my GPU.</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="#copy-agy-prompt">Copy</button>
+            </div>
+            <ol class="step-list mt-sm">
+              <li><span class="step-num">1</span><div class="step-body"><strong>Paste &amp; send</strong><p>Antigravity clones the repo and runs the built-in installer automatically.</p></div></li>
+              <li><span class="step-num">2</span><div class="step-body"><strong>Approve &amp; start talking</strong><p>Say <em>"Transcribe C:\Hearings\hearing.mp4 into a court-reporter PDF and tell me who spoke."</em></p></div></li>
+            </ol>
+          </article>
+
+          <article class="card">
+            <span class="role-tag">Option B · One-Command Plugin Install</span>
+            <h3>Or Paste Into Terminal (Windows / macOS / Linux)</h3>
+            <p>Already cloned the repository? Run one command and the Antigravity plugin, local Python environment, FFmpeg fallback, and models are installed automatically:</p>
+            <div class="copy-wrap">
+              <pre><code id="copy-agy-win">git clone https://github.com/RIAEvangelist/roshi-transcription-mcp.git
+cd roshi-transcription-mcp
+.\setup.ps1 -InstallPlugin</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="#copy-agy-win">Copy</button>
+            </div>
+            <p class="mt-sm">On macOS / Linux, replace the last line with <code>./setup.sh --install-plugin</code>.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Codex Tab -->
+      <div class="install-panel" data-install-panel="codex" hidden>
+        <div class="grid-2">
+          <article class="card card-warm">
+            <span class="role-tag">Recommended · One-Line Codex Setup</span>
+            <h3>Add Directly to OpenAI Codex</h3>
+            <p>Run this single command once in your terminal (or paste it to Codex and ask it to register the MCP server):</p>
+            <div class="copy-wrap">
+              <pre><code id="copy-codex-cmd">codex mcp add roshi-transcription-mcp -- uvx roshi-transcription-mcp</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="#copy-codex-cmd">Copy</button>
+            </div>
+            <ol class="step-list mt-sm">
+              <li><span class="step-num">1</span><div class="step-body"><strong>Register once</strong><p>Works in both the Codex desktop app and Codex CLI—zero manual config editing.</p></div></li>
+              <li><span class="step-num">2</span><div class="step-body"><strong>Talk in plain English</strong><p>Ask Codex: <em>"Transcribe this hearing recording, identify the judge and speakers, and give me a court PDF + Word doc."</em></p></div></li>
+            </ol>
+          </article>
+
+          <article class="card">
+            <span class="role-tag">Codex Plugin Bundle Included</span>
+            <h3>Full Plugin &amp; Skill Support</h3>
+            <p>This repository ships with native <code>.codex-plugin/plugin.json</code> and <code>.agents/plugins/marketplace.json</code> manifests, so Codex automatically learns courtroom formatting rules, speaker verification workflows, and safety guardrails.</p>
+            <div class="card-footer-actions">
+              <a class="btn btn-sm" href="workflows.html">See Codex Conversation Examples →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Claude Code / Cursor Tab -->
+      <div class="install-panel" data-install-panel="claude" hidden>
+        <div class="grid-2">
+          <article class="card card-warm">
+            <span class="role-tag">Claude Code One-Liner</span>
+            <h3>Add to Claude Code in Seconds</h3>
+            <p>Register the server with one command—native <code>.claude-plugin/</code> manifests are also included in the repo:</p>
+            <div class="copy-wrap">
+              <pre><code id="copy-claude-cmd">claude mcp add roshi-transcription-mcp -- uvx roshi-transcription-mcp</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="#copy-claude-cmd">Copy</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="role-tag">Claude Desktop · Cursor · Any MCP Client</span>
+            <h3>Universal <code>mcp.json</code> Snippet</h3>
+            <div class="copy-wrap">
+              <pre><code id="copy-mcp-json">{
+  "mcpServers": {
+    "roshi-transcription-mcp": {
+      "command": "uvx",
+      "args": ["roshi-transcription-mcp"]
+    }
+  }
+}</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="#copy-mcp-json">Copy</button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Standalone Tab -->
+      <div class="install-panel" data-install-panel="standalone" hidden>
+        <div class="grid-2">
+          <article class="card">
+            <span class="role-tag">Windows (PowerShell)</span>
+            <h3>Automatic Full Setup</h3>
+            <p>Creates an isolated Python environment, installs bundled FFmpeg fallback, downloads NVIDIA NeMo-Speech.cpp &amp; pinned models, and registers the plugin:</p>
+            <div class="copy-wrap">
+              <pre><code id="copy-win-script">git clone https://github.com/RIAEvangelist/roshi-transcription-mcp.git
+cd roshi-transcription-mcp
+.\setup.ps1 -InstallPlugin</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="#copy-win-script">Copy</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="role-tag">macOS / Linux</span>
+            <h3>Automatic Full Setup</h3>
+            <p>Works on Apple Silicon, Linux CUDA GPUs, or CPU-only workstations with hardware-aware model selection:</p>
+            <div class="copy-wrap">
+              <pre><code id="copy-unix-script">git clone https://github.com/RIAEvangelist/roshi-transcription-mcp.git
+cd roshi-transcription-mcp
+./setup.sh --install-plugin</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="#copy-unix-script">Copy</button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="reassure-banner">
+        <strong>First-run safety net:</strong> Missing an AI model, FFmpeg, or GPU package? You never have to hunt for downloads manually. Your AI assistant detects your exact GPU and RAM, tells you which model fits your hardware best, and installs everything automatically the moment you say yes.
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Built for Real-World Evidentiary &amp; Legal Work</h2>
+      <p class="lead">Start with what matters on the record—accurate names, clean court formatting, fast audio verification, and total custody of confidential files.</p>
+      <div class="grid-2">
+        <article class="card card-warm">
+          <span class="role-tag">Court Reporters (CSRs) &amp; Transcriptionists</span>
+          <h3>Draft Faster, Review Cleanly, Own the Final Format</h3>
+          <p>Produce 25- or 28-line bordered Courier monospace drafts (editable DOCX + print-ready PDF) complete with cover/caption page, appearances, speaker key, and a shared <code>Page:Line</code> Word Index.</p>
+          <ul>
+            <li>Toggle off or customize the cover badge, <code>Prepared By</code> line, GPU/system specs, and model pass record once you have audited and finalized the transcript.</li>
+            <li>Ask your AI to play any turn, timestamp, or spoken phrase and fix words or speakers globally in plain English.</li>
+          </ul>
+        </article>
+
+        <article class="card card-warm">
+          <span class="role-tag">Pro Se Litigants &amp; Legal Aid</span>
+          <h3>Know Exactly Who Said What—Down to Page and Line</h3>
+          <p>Turn court FTR playback captures, Zoom hearings, settlement conferences, and recorded calls into clean court-style transcripts you can cite accurately in declarations and briefs.</p>
+          <ul>
+            <li>Automatically identifies speakers by <strong>name, title, or both</strong> (<code>THE COURT</code>, <code>THE CLERK</code>, <code>MR. TOBIN</code>, <code>MS. BORGES</code>) and flags mixed clusters.</li>
+            <li>Preserves every raw model pass untouched under <code>raw/</code> with source SHA-256 hashing and timestamped correction history.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="role-tag">Government Agencies &amp; Municipal Courts</span>
+          <h3>On-Premise Compliance With Zero Cloud Exposure</h3>
+          <p>Transcribe public council meetings, administrative hearings, and municipal court calendars entirely inside your firewall—no external transcription APIs, no per-minute cloud bills.</p>
+          <ul>
+            <li>Automatically extracts court name, county, department, judge, and case number from spoken openings or minute orders.</li>
+            <li>Hardware-aware precision automatically scales from desktop workstations to RTX GPUs.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="role-tag">Law Enforcement &amp; Investigators</span>
+          <h3>CJIS-Friendly Audio Interviews, BWC &amp; Voice Verification</h3>
+          <p>Process witness interviews, body-worn camera audio, 911 recordings, and multi-party calls strictly on local storage without uploading confidential evidence.</p>
+          <ul>
+            <li>Ask your AI to cut short playable MP3/WAV clips of every unidentified voice for quick investigator confirmation.</li>
+            <li>Merge split speaker clusters, override time ranges, and fix recurring name spellings across an entire interview in one sentence.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Real Courtroom Benchmark Snapshot</h2>
+      <p class="lead">We benchmarked 5 local GPU model settings one at a time on a real <strong>6m 48s Providence Municipal Court hearing</strong> (external YouTube link—no third-party audio hosted in this repo). All 5 runs used standalone <strong>NVIDIA Nemotron-3-Diarization</strong> (4.08s · 100.1x realtime).</p>
+      <div class="grid-3">
+        <article class="card">
+          <span class="role-tag">Highest Accuracy Ceiling</span>
+          <h3>Whisper large-v3 FP32</h3>
+          <p><strong>60.9s ASR (6.7x RT)</strong> · 16-page court PDF · 977 words · <strong>0.00%</strong> reference baseline. Automatically identified <code>THE COURT</code> and <code>MR. TOBIN</code> directly from audio.</p>
+        </article>
+        <article class="card">
+          <span class="role-tag">Balanced Fast Accuracy</span>
+          <h3>Whisper large-v3-turbo FP16</h3>
+          <p><strong>28.5s ASR (14.4x RT)</strong> · 16-page court PDF · 991 words · <strong>6.35%</strong> word difference vs. FP32 baseline.</p>
+        </article>
+        <article class="card">
+          <span class="role-tag">Blazing GPU Cross-Check</span>
+          <h3>Parakeet TDT v3 Q8_0</h3>
+          <p><strong>3.31s ASR (123.3x RT)</strong> · 7.43s total end-to-end incl. diarization &amp; 15-page PDF · <strong>13.41%</strong> word difference vs. FP32 (ideal 3-second cross-check pass).</p>
+        </article>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="benchmarks.html">Inspect Full Benchmark Table, Video &amp; Sample Pages →</a>
+        <a class="btn" href="workflows.html">See How Easy It Is in Antigravity &amp; Codex →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-shell">
+    <span>Roshi's Transcription MCP · Built by <strong>RIAEvangelist (Roshi)</strong> · MIT License</span>
+    <span>
+      <a href="benchmarks.html">Benchmarks</a> ·
+      <a href="workflows.html">Workflows</a> ·
+      <a href="tools.html">15 MCP Tools</a> ·
+      <a href="https://github.com/RIAEvangelist/roshi-transcription-mcp" target="_blank" rel="noreferrer">GitHub</a>
+    </span>
+  </footer>
+</body>
+</html>

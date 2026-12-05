@@ -1,0 +1,474 @@
+{
+  "video": {
+    "id": "kDRupe9czr0",
+    "title": "Caught In Providence \u2014 Obey Your Mother",
+    "url": "https://www.youtube.com/watch?v=kDRupe9czr0",
+    "embed_url": "https://www.youtube-nocookie.com/embed/kDRupe9czr0",
+    "channel": "Caught In Providence",
+    "court": "Municipal Court of the City of Providence, Rhode Island",
+    "judge": "Hon. Frank Caprio, Chief Judge",
+    "duration_seconds": 408.439,
+    "duration_formatted": "06:48"
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 5090 Laptop GPU",
+    "gpu_vram_mib": 24463,
+    "cpu_name": "Intel(R) Core(TM) Ultra 9 275HX (63.5 GiB)",
+    "os_platform": "Windows 11 (AMD64)",
+    "nemo_speech_version": "NeMo-Speech.cpp 0.2.0"
+  },
+  "audio_prep_seconds": 0.464,
+  "diarization": {
+    "model": "NVIDIA Nemotron-3-Diarization (Q8_0 GGUF, CUDA)",
+    "elapsed_seconds": 4.079,
+    "speed_x": 100.1,
+    "segments": 144
+  },
+  "runs": [
+    {
+      "slug": "whisper_large_v3_fp32",
+      "label": "OpenAI Whisper large-v3 (1.55B \u00b7 FP32 \u00b7 CUDA)",
+      "short_label": "Whisper large-v3 FP32",
+      "params": "1.55B",
+      "quant": "FP32 (32-bit)",
+      "is_reference": true,
+      "asr_seconds": 60.896,
+      "diarization_seconds": 4.079,
+      "format_render_seconds": 0.097,
+      "total_seconds": 65.072,
+      "asr_speed_x": 6.7,
+      "end_to_end_speed_x": 6.3,
+      "word_count": 977,
+      "turn_count": 106,
+      "page_count": 16,
+      "indexed_words": 210,
+      "decoder_loops_suppressed": 0,
+      "speakers_detected": 6,
+      "identified_speakers": [
+        {
+          "cluster": "D1",
+          "label": "THE COURT",
+          "name": null,
+          "confidence": "medium"
+        },
+        {
+          "cluster": "D2",
+          "label": "MR. TOBIN",
+          "name": "Tobin",
+          "confidence": "medium"
+        },
+        {
+          "cluster": "D3",
+          "label": "SPEAKER 3",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "D4",
+          "label": "SPEAKER 4",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "D5",
+          "label": "SPEAKER 5",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "UNASSIGNED",
+          "label": "UNIDENTIFIED SPEAKER",
+          "name": null,
+          "confidence": "unidentified"
+        }
+      ],
+      "diff_vs_reference": {
+        "wer_pct": 0.0,
+        "similarity_pct": 100.0,
+        "ref_words": 977,
+        "hyp_words": 977,
+        "edits": 0
+      },
+      "files": {
+        "pdf": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_COURT.pdf",
+        "txt": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_COURT.txt",
+        "md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_COURT.md",
+        "timestamped_md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_TIMESTAMPED.md"
+      },
+      "preview_pages": [
+        {
+          "page": 1,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_1.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_1_thumb.png"
+        },
+        {
+          "page": 3,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_3.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_3_thumb.png"
+        },
+        {
+          "page": 4,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_4.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_4_thumb.png"
+        }
+      ],
+      "sample_excerpt": "Steven Tobin, good morning, sir. Good morning. Mr. Tobin, you split evenly between red lights and speeding. You have two speeding and two red lights. Now, who's this, who's this? Oh, that's my mother. You're still taking care of this kid after all these years. Why don't you get on the other side of him, okay? Over here? He told me he had two tickets. I went down. Friday. Wednesday? Friday. He ended up with four tickets, and one he already paid. A"
+    },
+    {
+      "slug": "whisper_large_v3_fp16",
+      "label": "OpenAI Whisper large-v3 (1.55B \u00b7 FP16 \u00b7 CUDA)",
+      "short_label": "Whisper large-v3 FP16",
+      "params": "1.55B",
+      "quant": "FP16 (16-bit)",
+      "is_reference": false,
+      "asr_seconds": 72.142,
+      "diarization_seconds": 4.079,
+      "format_render_seconds": 0.034,
+      "total_seconds": 76.255,
+      "asr_speed_x": 5.7,
+      "end_to_end_speed_x": 5.4,
+      "word_count": 976,
+      "turn_count": 106,
+      "page_count": 15,
+      "indexed_words": 209,
+      "decoder_loops_suppressed": 0,
+      "speakers_detected": 6,
+      "identified_speakers": [
+        {
+          "cluster": "D1",
+          "label": "THE COURT",
+          "name": null,
+          "confidence": "medium"
+        },
+        {
+          "cluster": "D2",
+          "label": "MR. TOBIN",
+          "name": "Tobin",
+          "confidence": "medium"
+        },
+        {
+          "cluster": "D3",
+          "label": "SPEAKER 3",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "D4",
+          "label": "SPEAKER 4",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "D5",
+          "label": "SPEAKER 5",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "UNASSIGNED",
+          "label": "UNIDENTIFIED SPEAKER",
+          "name": null,
+          "confidence": "unidentified"
+        }
+      ],
+      "diff_vs_reference": {
+        "wer_pct": 0.2,
+        "similarity_pct": 99.8,
+        "ref_words": 977,
+        "hyp_words": 976,
+        "edits": 2
+      },
+      "files": {
+        "pdf": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_COURT.pdf",
+        "txt": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_COURT.txt",
+        "md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_COURT.md",
+        "timestamped_md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_TIMESTAMPED.md"
+      },
+      "preview_pages": [
+        {
+          "page": 1,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_1.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_1_thumb.png"
+        },
+        {
+          "page": 3,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_3.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_3_thumb.png"
+        },
+        {
+          "page": 4,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_4.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_4_thumb.png"
+        }
+      ],
+      "sample_excerpt": "Steven Tobin, good morning, sir. Good morning. Mr. Tobin, you split evenly between red lights and speeding. You have two speeding and two red lights. Now, who's this, who's this? Oh, that's my mother. You're still taking care of this kid after all these years. Why don't you get on the other side of him, okay? Over here? He told me he had two tickets. I went down. Friday. Wednesday? Friday. He ended up with four tickets, and one he already paid. A"
+    },
+    {
+      "slug": "whisper_large_v3_turbo_fp16",
+      "label": "OpenAI Whisper large-v3-turbo (0.8B \u00b7 FP16 \u00b7 CUDA)",
+      "short_label": "Whisper large-v3-turbo FP16",
+      "params": "0.81B",
+      "quant": "FP16 (16-bit)",
+      "is_reference": false,
+      "asr_seconds": 28.45,
+      "diarization_seconds": 4.079,
+      "format_render_seconds": 0.036,
+      "total_seconds": 32.565,
+      "asr_speed_x": 14.4,
+      "end_to_end_speed_x": 12.5,
+      "word_count": 991,
+      "turn_count": 107,
+      "page_count": 16,
+      "indexed_words": 211,
+      "decoder_loops_suppressed": 0,
+      "speakers_detected": 6,
+      "identified_speakers": [
+        {
+          "cluster": "D1",
+          "label": "THE COURT",
+          "name": null,
+          "confidence": "medium"
+        },
+        {
+          "cluster": "D2",
+          "label": "MR. TOBIN",
+          "name": "Tobin",
+          "confidence": "medium"
+        },
+        {
+          "cluster": "D3",
+          "label": "SPEAKER 3",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "D4",
+          "label": "SPEAKER 4",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "D5",
+          "label": "SPEAKER 5",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "UNASSIGNED",
+          "label": "UNIDENTIFIED SPEAKER",
+          "name": null,
+          "confidence": "unidentified"
+        }
+      ],
+      "diff_vs_reference": {
+        "wer_pct": 6.35,
+        "similarity_pct": 93.74,
+        "ref_words": 977,
+        "hyp_words": 991,
+        "edits": 62
+      },
+      "files": {
+        "pdf": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_COURT.pdf",
+        "txt": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_COURT.txt",
+        "md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_COURT.md",
+        "timestamped_md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_TIMESTAMPED.md"
+      },
+      "preview_pages": [
+        {
+          "page": 1,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_1.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_1_thumb.png"
+        },
+        {
+          "page": 3,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_3.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_3_thumb.png"
+        },
+        {
+          "page": 4,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_4.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_4_thumb.png"
+        }
+      ],
+      "sample_excerpt": ". Stephen Tobin, good morning, sir. Good morning. Mr. Tobin, you split evenly between red lights and speeding. You have two speeding and two red lights. Now, who's this, who's this? Oh, that's my mother, she. You're still taking care of this kid after all these years. Why don't you get on the other side of him, okay? Over here. He told me he had two tickets. I went down. Friday. Wednesday? Friday. Friday. He ended up with four tickets, and one he"
+    },
+    {
+      "slug": "parakeet_tdt_v3_q8",
+      "label": "NVIDIA Parakeet TDT v3 (0.6B \u00b7 Q8_0 \u00b7 CUDA)",
+      "short_label": "Parakeet TDT v3 Q8_0",
+      "params": "0.6B",
+      "quant": "Q8_0 (8-bit GGUF)",
+      "is_reference": false,
+      "asr_seconds": 3.313,
+      "diarization_seconds": 4.079,
+      "format_render_seconds": 0.037,
+      "total_seconds": 7.429,
+      "asr_speed_x": 123.3,
+      "end_to_end_speed_x": 55.0,
+      "word_count": 982,
+      "turn_count": 96,
+      "page_count": 15,
+      "indexed_words": 206,
+      "decoder_loops_suppressed": 0,
+      "speakers_detected": 6,
+      "identified_speakers": [
+        {
+          "cluster": "D1",
+          "label": "THE COURT",
+          "name": null,
+          "confidence": "low"
+        },
+        {
+          "cluster": "D2",
+          "label": "MR. TOBIN",
+          "name": "Tobin",
+          "confidence": "medium"
+        },
+        {
+          "cluster": "D3",
+          "label": "SPEAKER 3",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "D4",
+          "label": "SPEAKER 4",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "D5",
+          "label": "SPEAKER 5",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "UNASSIGNED",
+          "label": "UNIDENTIFIED SPEAKER",
+          "name": null,
+          "confidence": "unidentified"
+        }
+      ],
+      "diff_vs_reference": {
+        "wer_pct": 13.41,
+        "similarity_pct": 86.66,
+        "ref_words": 977,
+        "hyp_words": 982,
+        "edits": 131
+      },
+      "files": {
+        "pdf": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_COURT.pdf",
+        "txt": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_COURT.txt",
+        "md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_COURT.md",
+        "timestamped_md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_TIMESTAMPED.md"
+      },
+      "preview_pages": [
+        {
+          "page": 1,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_1.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_1_thumb.png"
+        },
+        {
+          "page": 3,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_3.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_3_thumb.png"
+        },
+        {
+          "page": 4,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_4.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_4_thumb.png"
+        }
+      ],
+      "sample_excerpt": "Stephen Tobin. Morning, sir. Good morning. Mr. Tobin, you uh you split evenly between red lights and speeding. You have two speeding and two red lights. Now who's this? Who's this? Oh, that's my uh mother. You're still taking care of this kid after all these years. Uh why don't you get on the other side of him, okay? He um he told me he had two tickets. I went down Friday. Wednesday? Friday. Friday. He ends up with uh five tickets and money alrea"
+    },
+    {
+      "slug": "nemotron_3_5_asr_q8",
+      "label": "NVIDIA Nemotron-3.5 ASR (0.6B \u00b7 Q8_0 \u00b7 CUDA)",
+      "short_label": "Nemotron-3.5 ASR Q8_0",
+      "params": "0.6B",
+      "quant": "Q8_0 (8-bit GGUF)",
+      "is_reference": false,
+      "asr_seconds": 7.719,
+      "diarization_seconds": 4.079,
+      "format_render_seconds": 0.038,
+      "total_seconds": 11.836,
+      "asr_speed_x": 52.9,
+      "end_to_end_speed_x": 34.5,
+      "word_count": 931,
+      "turn_count": 96,
+      "page_count": 16,
+      "indexed_words": 214,
+      "decoder_loops_suppressed": 0,
+      "speakers_detected": 6,
+      "identified_speakers": [
+        {
+          "cluster": "D1",
+          "label": "THE COURT",
+          "name": null,
+          "confidence": "low"
+        },
+        {
+          "cluster": "D2",
+          "label": "SPEAKER 2",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "D3",
+          "label": "MRS. TOBIN",
+          "name": "Tobin",
+          "confidence": "medium"
+        },
+        {
+          "cluster": "D4",
+          "label": "SPEAKER 4",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "D5",
+          "label": "SPEAKER 5",
+          "name": null,
+          "confidence": "unidentified"
+        },
+        {
+          "cluster": "UNASSIGNED",
+          "label": "UNIDENTIFIED SPEAKER",
+          "name": null,
+          "confidence": "unidentified"
+        }
+      ],
+      "diff_vs_reference": {
+        "wer_pct": 20.16,
+        "similarity_pct": 79.84,
+        "ref_words": 977,
+        "hyp_words": 931,
+        "edits": 197
+      },
+      "files": {
+        "pdf": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_COURT.pdf",
+        "txt": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_COURT.txt",
+        "md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_COURT.md",
+        "timestamped_md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_TIMESTAMPED.md"
+      },
+      "preview_pages": [
+        {
+          "page": 1,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_1.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_1_thumb.png"
+        },
+        {
+          "page": 3,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_3.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_3_thumb.png"
+        },
+        {
+          "page": 4,
+          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_4.png",
+          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_4_thumb.png"
+        }
+      ],
+      "sample_excerpt": "Stephen Tobin morning, sir. Good morning Mr. Tobin you uh you split evenly between red lights and speeding. You have two speeding. Now who's this? Who's this? Oh, that's my uh mother you're still taking care of this kid after all these years why don't you get on the other side of him? Okay, he told me he had two tickets I went down Friday Wednesday Friday Friday he ends up with he can't pay any honor for both the next two months if you can give h"
+    }
+  ]
+}

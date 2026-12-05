@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b14">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Technical architecture, hardware-aware quantization & precision tiers, multi-pass audio pipeline, and complete reference for all 15 MCP tools in Roshi's Transcription MCP.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>15 MCP Tools &amp; Technical Architecture — Roshi's Transcription MCP</title>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="index.html">
+        <img src="assets/logo.png" alt="" width="38" height="38">
+        <span><strong>Roshi's Transcription MCP</strong><small>v0.1.0 · Local GPU · MCP 2.x</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="benchmarks.html">Courtroom Benchmark</a></li>
+          <li><a href="workflows.html">Courtroom Workflows</a></li>
+          <li><a href="tools.html" aria-current="page">15 MCP Tools &amp; Tech</a></li>
+          <li><a href="https://github.com/RIAEvangelist/roshi-transcription-mcp" target="_blank" rel="noreferrer">GitHub ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section-shell">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> The Nerd Speak · Architecture, Quantization &amp; MCP 2.x API</p>
+      <h1>Hardware-aware local speech engineering. <span>15 clean MCP tools.</span></h1>
+      <p class="lead">
+        Zero-config isolated Python venv bootstrapper, bundled <code>imageio-ffmpeg</code> fallback, automatic NVIDIA NeMo-Speech.cpp installation, largest-installed model auto-selection, and strict provenance separation.
+      </p>
+    </section>
+
+    <section class="section-shell">
+      <h2>Hardware-Aware Model &amp; Precision Selection</h2>
+      <div class="grid-3">
+        <article class="card">
+          <span class="role-tag">High-VRAM NVIDIA (&ge;16 GiB)</span>
+          <h3>Full Precision Without Compromise</h3>
+          <p>Defaults to largest installed ASR (<code>whisper-large-v3</code> 1.55B CUDA → <code>parakeet-ctc</code> 1.1B → <code>parakeet-tdt</code> 0.6B). Recommends <code>bf16</code> ASR GGUFs, <code>f32</code> diarization (NVIDIA's converter default), and <code>fp16</code>/<code>fp32</code> Whisper.</p>
+        </article>
+        <article class="card">
+          <span class="role-tag">Apple Silicon / Mid-VRAM GPU</span>
+          <h3>Metal &amp; 8–15 GiB CUDA</h3>
+          <p>Recommends <code>f16</code>/<code>bf16</code> ASR with seamless <code>q8_0</code> fallback and <code>f32</code>/<code>q8_0</code> diarization. Runs offline without touching cloud relays.</p>
+        </article>
+        <article class="card">
+          <span class="role-tag">CPU-Only &amp; Low-VRAM Systems</span>
+          <h3>Portable Compact Q8_0</h3>
+          <p>Recommends compact <code>q8_0</code> GGUFs for NeMo-Speech.cpp (<code>parakeet-tdt</code> + <code>nemotron-3-diarization</code>) and alerts the AI agent with exact hardware-tailored suggestions and override flags.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Multi-Pass Audio &amp; Alignment Architecture</h2>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Three Execution Profiles</h3>
+          <ul>
+            <li><code>fast</code>: Standalone <code>Nemotron-3-Diarization</code> + single GPU ASR pass.</li>
+            <li><code>dual</code> *(default)*: <code>dynaudnorm</code> loudness normalization + standalone diarization + largest installed primary ASR + secondary model cross-check with automatic disagreement flagging.</li>
+            <li><code>court</code>: Full FTR-style multi-pass — normalized mix + stereo LEFT/RIGHT channel isolation across Whisper <code>large-v3</code> (with roster <code>initial_prompt</code>), Parakeet TDT v3, and Nemotron-3.5.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Alignment &amp; Provenance Guarantees</h3>
+          <ul>
+            <li>Standalone diarization IDs (<code>D1</code>, <code>D2</code>, ...) are strictly isolated from integrated ASR speaker fields.</li>
+            <li>Word-level temporal overlap alignment + single-word flicker smoothing + 4x decoder repetition-loop suppression (logged in audit metadata).</li>
+            <li>Every job persists cleanly outside source repos at <code>~/RoshiTranscripts/&lt;job_id&gt;/</code> with untouched <code>raw/</code> JSONs, <code>turns.json</code>, <code>speaker_map.json</code>, <code>clips/</code>, and <code>output/</code>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Complete Reference: All 15 MCP Tools</h2>
+      <p class="tool-filter-wrap">
+        <label class="tool-filter-label" for="tool-filter">Filter tools by name or capability:</label>
+        <input class="tool-filter-input" id="tool-filter" type="search" placeholder="e.g. clip, listen, speaker, replace, setup, render...">
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool Name</th>
+              <th>Category</th>
+              <th>What It Does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-tool-row><td><code>diarization_doctor</code></td><td>Runtime</td><td>Inspects GPU/VRAM, CPU, OS, <code>nemo-speech</code>, FFmpeg, cached models, hardware precision recommendations, and structured readiness alerts.</td></tr>
+            <tr data-tool-row><td><code>setup_dependencies</code></td><td>Runtime</td><td>Auto-installs NVIDIA NeMo-Speech.cpp (official no-admin installer), bundled <code>imageio-ffmpeg</code> / system FFmpeg, and pulls required models.</td></tr>
+            <tr data-tool-row><td><code>pull_model</code></td><td>Runtime</td><td>Downloads any pinned NeMoSpeech model (<code>parakeet-ctc</code>, <code>parakeet-tdt</code>, <code>nemotron-3.5</code>, <code>nemotron-3-diarization</code>, <code>sortformer</code>).</td></tr>
+            <tr data-tool-row><td><code>diarize_audio</code></td><td>Diarization</td><td>Runs standalone Nemotron-3-Diarization or Sortformer v2 and returns timestamped <code>D1</code>/<code>D2</code> speaker segments and speaking totals.</td></tr>
+            <tr data-tool-row><td><code>transcribe_and_diarize</code></td><td>Pipeline</td><td>End-to-end diarization + multi-pass ASR + speaker name/title ID + auto-caption extraction + court rendering (supports <code>precision</code>, <code>primary_asr</code>, <code>roster</code>, <code>show_status_badge</code>, <code>status_banner</code>).</td></tr>
+            <tr data-tool-row><td><code>list_jobs</code></td><td>Jobs</td><td>Lists saved transcription jobs in <code>~/RoshiTranscripts/</code> ordered newest first with durations, counts, and output file links.</td></tr>
+            <tr data-tool-row><td><code>get_job</code></td><td>Jobs</td><td>Returns full job metadata, executed passes, system specs, speaker map with evidence &amp; sample quotes, and sample turns.</td></tr>
+            <tr data-tool-row><td><code>identify_job_speakers</code></td><td>Speakers</td><td>Re-runs multi-signal speaker name/title inference on a saved job after supplying a roster, appearances text, or minute-order file.</td></tr>
+            <tr data-tool-row><td><code>extract_audio_clip</code></td><td>Audio Review</td><td>Cuts short playable MP3/WAV clips for every unsure/mixed speaker (<code>unsure_only=True</code>), a specific cluster, a turn ID, or custom timestamps.</td></tr>
+            <tr data-tool-row><td><code>listen_to_section</code></td><td>Audio Review</td><td>Cuts and immediately opens any section in the OS audio player by timestamp (<code>01:10</code>–<code>01:35</code>), turn range, or spoken phrase alongside text &amp; model alternatives.</td></tr>
+            <tr data-tool-row><td><code>update_speakers</code></td><td>Corrections</td><td>Renames speakers, updates titles/roles/court labels, merges split clusters (<code>D4 → D1</code>), or overrides specific turns/time ranges with auto re-render.</td></tr>
+            <tr data-tool-row><td><code>apply_corrections</code></td><td>Corrections</td><td>Applies non-destructive wording or speaker edits to specific turn IDs while preserving <code>raw_text</code> and timestamped <code>correction_history</code>.</td></tr>
+            <tr data-tool-row><td><code>replace_transcript_terms</code></td><td>Corrections</td><td>Global find/replace for recurring misspellings or misheard names across an entire job with <code>dry_run</code> preview and auto re-render.</td></tr>
+            <tr data-tool-row><td><code>search_transcript</code></td><td>Search</td><td>Searches turns by keyword, regex, speaker name/cluster, time window, or model disagreement (<code>uncertain_only=True</code>) with surrounding context.</td></tr>
+            <tr data-tool-row><td><code>render_court_transcript</code></td><td>Output</td><td>Instantly renders/re-renders court PDF, DOCX, line-numbered MD/TXT, timestamped MD, SRT, and VTT with full CSR toggles (badge, provenance, system specs, model details, <code>prepared_by</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-shell">
+    <span>Roshi's Transcription MCP · Built by <strong>RIAEvangelist (Roshi)</strong> · MIT License</span>
+    <span>
+      <a href="index.html">Overview</a> ·
+      <a href="benchmarks.html">Benchmarks</a> ·
+      <a href="workflows.html">Workflows</a>
+    </span>
+  </footer>
+</body>
+</html>
