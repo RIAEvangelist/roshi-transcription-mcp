@@ -29,6 +29,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .accounts import build_hf_subprocess_env, resolve_hf_token_details
+
 
 NEMO_WIN_INSTALL_URL = "https://github.com/NVIDIA/NeMo-Speech.cpp/raw/main/scripts/install.ps1"
 NEMO_UNIX_INSTALL_URL = "https://github.com/NVIDIA/NeMo-Speech.cpp/raw/main/scripts/install.sh"
@@ -92,6 +94,8 @@ class RuntimeEnvironment:
     models: list[ModelRecord] = field(default_factory=list)
     pdf_renderer_available: bool = False
     docx_renderer_available: bool = False
+    hf_token_configured: bool = False
+    hf_account_source: str | None = None
     ready: bool = False
     missing_dependencies: list[dict[str, Any]] = field(default_factory=list)
     agent_guidance: str = ""
@@ -759,6 +763,8 @@ def inspect_runtime(profile: str = "dual") -> RuntimeEnvironment:
     except Exception:
         pass
 
+    hf_token, hf_source, _hf_alias = resolve_hf_token_details()
+
     env = RuntimeEnvironment(
         nemo_speech_bin=str(nemo_bin) if nemo_bin else None,
         nemo_speech_version=version,
@@ -780,6 +786,8 @@ def inspect_runtime(profile: str = "dual") -> RuntimeEnvironment:
         models=models,
         pdf_renderer_available=pdf_ok,
         docx_renderer_available=docx_ok,
+        hf_token_configured=bool(hf_token),
+        hf_account_source=hf_source,
     )
     readiness = check_readiness(env, profile=profile, require_ffmpeg=True, require_renderers=True)
     env.ready = readiness["ready"]
@@ -885,6 +893,7 @@ def ensure_dependencies(
     install_ffmpeg: bool = True,
     pull_models: list[str] | None = None,
     diar_model: str = "nvidia/Nemotron-3-Diarization",
+    account: str | None = None,
 ) -> dict[str, Any]:
     """Check and automatically install missing runtimes, FFmpeg, and NeMoSpeech models."""
     actions: list[dict[str, Any]] = []
@@ -922,6 +931,7 @@ def ensure_dependencies(
                 capture_output=True,
                 text=True,
                 timeout=1800,
+                env=build_hf_subprocess_env(account=account),
             )
             actions.append({
                 "component": f"model:{model_id}",

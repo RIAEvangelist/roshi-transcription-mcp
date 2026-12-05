@@ -40,7 +40,7 @@ jobs:
       - name: Validate plugin manifests and site bundle
         shell: bash
         run: |
-          python -c "import json; [json.load(open(p)) for p in ['plugin.json','mcp_config.json','.mcp.json','server.json','glama.json','.claude-plugin/plugin.json','.claude-plugin/mcp.json','.claude-plugin/marketplace.json','.codex-plugin/plugin.json','.agents/plugins/marketplace.json']]; print('All manifests valid')"
+          python -c "import json; [json.load(open(p)) for p in ['plugin.json','auth.json','mcp_config.json','.mcp.json','server.json','glama.json','.claude-plugin/plugin.json','.claude-plugin/mcp.json','.claude-plugin/marketplace.json','.codex-plugin/plugin.json','.agents/plugins/marketplace.json']]; print('All manifests valid')"
           test -f site/index.html
           test -f site/benchmarks.html
           test -f site/workflows.html

@@ -175,13 +175,38 @@ If dependencies are missing on a fresh machine:
 - **`court`**: Full FTR-style multi-pass — `dynaudnorm` mix + stereo LEFT/RIGHT channel isolation across Whisper `large-v3` (with roster `initial_prompt`), Parakeet TDT v3, and Nemotron-3.5, keeping every raw JSON untouched under `~/RoshiTranscripts/<job>/raw/`.
 - Strict namespace separation between standalone diarization IDs (`D1`, `D2`, ...) and integrated ASR speaker fields, exact word-level temporal overlap alignment, single-word flicker smoothing, and automatic decoder-loop suppression.
 
-### All 15 MCP Tools
+### Hugging Face Multi-Account Credentials (Gated Diarization & ASR Models)
+
+Some Hugging Face repositories (such as gated NVIDIA diarization/ASR weights or high-throughput Hub downloads) require a Hugging Face Read token:
+
+- **Antigravity (`auth.json`):** Ships with a native `auth.json` provider for `huggingface` (`delivery: "env"`, injecting `HF_TOKEN`) so you can connect one or multiple labeled accounts directly in Antigravity's Plugins Manager.
+- **Local Multi-Account Store:** Store multiple named Hugging Face accounts (`personal`, `work`, `court`, etc.) with custom labels outside source repos at `~/.roshi-transcription-mcp/accounts.json` (`0600` on POSIX, atomic writes; override dir via `ROSHI_TRANSCRIPTION_STATE_DIR`). Raw `HF_TOKEN` values are **never** printed, logged, or returned—only masked previews (`hf_...abcd`) and booleans (`hf_token_configured`).
+- **Seamless Resolution & Sibling Reuse:** Token lookup automatically checks:
+  1. Explicit `account` parameter or `ROSHI_ACCOUNT` / `AGY_ACCOUNT` (matching alias, username, or label)
+  2. Active environment (`HF_TOKEN`, `HUGGING_FACE_HUB_TOKEN`, `HUGGINGFACE_TOKEN` — including Antigravity `auth.json`)
+  3. Default stored account in `~/.roshi-transcription-mcp/accounts.json`
+  4. Shared fallback from sibling **Roshi's Model Manager** (`~/.roshi-model-manager-mcp/accounts.json`)
+  5. Safe key-value fallback from `~/.env`
+- **CLI Account Commands:**
+  ```bash
+  roshi-transcription-cli accounts list
+  roshi-transcription-cli accounts add personal --username roshi --label court --default   # hidden prompt
+  roshi-transcription-cli accounts add work --token-env HF_TOKEN --label team
+  roshi-transcription-cli accounts default work
+  roshi-transcription-cli accounts label work research
+  roshi-transcription-cli accounts unlabel work research
+  roshi-transcription-cli accounts remove work
+  ```
+
+### All 17 MCP Tools
 
 | Tool | Purpose |
 |---|---|
-| `diarization_doctor` | Inspect GPU/VRAM/CPU/OS, `nemo-speech`, FFmpeg, models, hardware precision recommendations & readiness |
-| `setup_dependencies` | Auto-install NVIDIA NeMo-Speech.cpp, FFmpeg fallback, and pinned models |
-| `pull_model` | Pull any indexed NeMoSpeech model (`parakeet-ctc`, `parakeet-tdt`, `nemotron-3.5`, `nemotron-3-diarization`, `sortformer`) |
+| `diarization_doctor` | Inspect GPU/VRAM/CPU/OS, `nemo-speech`, FFmpeg, models, `hf_token_configured` status, hardware precision recommendations & readiness |
+| `setup_dependencies` | Auto-install NVIDIA NeMo-Speech.cpp, FFmpeg fallback, and pinned models (supports optional `account`) |
+| `pull_model` | Pull any indexed NeMoSpeech model (`parakeet-ctc`, `parakeet-tdt`, `nemotron-3.5`, `nemotron-3-diarization`, `sortformer`) with optional `account` |
+| `list_accounts` | List local Hugging Face accounts (aliases, usernames, labels, default flag, masked previews) & active token resolution status |
+| `manage_accounts` | Add/update, set default, label/unlabel, or remove named local Hugging Face accounts (never returns raw tokens) |
 | `diarize_audio` | Standalone Nemotron-3-Diarization returning timestamped `D1`/`D2` speaker intervals |
 | `transcribe_and_diarize` | End-to-end diarization + multi-pass ASR + speaker name/title ID + auto-caption extraction + court rendering |
 | `list_jobs` / `get_job` | Browse and inspect saved jobs under `~/RoshiTranscripts/` |

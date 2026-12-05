@@ -5,3 +5,4 @@
 - When `mixed_cluster_warning` is true for any speaker cluster, flag the conflicting turns to the user and use `turn_overrides` rather than blindly attributing conflicting turns to a single person.
 - Keep raw model outputs under `<job_dir>/raw/` untouched for full auditability, and store transcription jobs outside source repositories by default (`~/RoshiTranscripts/`).
 - If any diarization MCP tool returns `status: "missing_dependencies"`, do not silently fail or fabricate transcript output — alert the user clearly with the missing components and offer to run `setup_dependencies(...)` (or provide the returned manual install commands).
+- Never display, log, commit, or write raw `HF_TOKEN` values into chat replies, artifacts, or repository files; keep multi-account credentials outside source repositories in `~/.roshi-transcription-mcp/accounts.json` and expose only masked previews and `hf_token_configured` booleans.

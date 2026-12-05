@@ -3,10 +3,20 @@
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import sys
 from typing import Any
 
+from .accounts import (
+    AccountNotFoundError,
+    add_label,
+    get_account_status,
+    remove_account,
+    remove_label,
+    set_default_account,
+    upsert_account,
+)
 from .engine import pull_nemo_model
 from .jobs import JobManager
 from .runtime import MissingDependenciesError, ensure_dependencies, inspect_runtime
@@ -30,9 +40,37 @@ def main(argv: list[str] | None = None) -> int:
     p_setup.add_argument("--no-nemo", action="store_true", help="Skip installing NeMo-Speech.cpp")
     p_setup.add_argument("--no-ffmpeg", action="store_true", help="Skip installing FFmpeg fallback")
     p_setup.add_argument("--models", nargs="*", default=None, help="Explicit model list to pull")
+    p_setup.add_argument("--account", default=None, help="Hugging Face account alias, username, or label")
 
     p_pull = sub.add_parser("pull", help="Pull a NeMoSpeech model (e.g. parakeet-tdt, sortformer).")
     p_pull.add_argument("model", help="Model alias or HF repo ID")
+    p_pull.add_argument("--account", default=None, help="Hugging Face account alias, username, or label")
+
+    p_acct = sub.add_parser("accounts", help="Manage local multi-account Hugging Face credentials.")
+    acct_sub = p_acct.add_subparsers(dest="accounts_command", required=True)
+    acct_sub.add_parser("list", help="List configured Hugging Face accounts (masked previews only).")
+
+    p_acct_add = acct_sub.add_parser("add", help="Add or update a named Hugging Face account.")
+    p_acct_add.add_argument("alias", help="Short account alias (e.g. personal, work)")
+    p_acct_add.add_argument("--token-env", default=None, help="Read token from this environment variable (e.g. HF_TOKEN)")
+    p_acct_add.add_argument("--token-stdin", action="store_true", help="Read token from stdin")
+    p_acct_add.add_argument("--username", default="", help="Optional Hugging Face username")
+    p_acct_add.add_argument("--label", action="append", default=[], help="Optional lookup label (repeatable)")
+    p_acct_add.add_argument("--default", dest="make_default", action="store_true", help="Make this the default account")
+
+    p_acct_def = acct_sub.add_parser("default", help="Set the default Hugging Face account.")
+    p_acct_def.add_argument("account", help="Account alias, username, or label")
+
+    p_acct_lbl = acct_sub.add_parser("label", help="Add a lookup label to an account.")
+    p_acct_lbl.add_argument("account", help="Account alias, username, or label")
+    p_acct_lbl.add_argument("label", help="Label to add")
+
+    p_acct_unlbl = acct_sub.add_parser("unlabel", help="Remove a lookup label from an account.")
+    p_acct_unlbl.add_argument("account", help="Account alias, username, or label")
+    p_acct_unlbl.add_argument("label", help="Label to remove")
+
+    p_acct_rm = acct_sub.add_parser("remove", help="Remove a stored Hugging Face account.")
+    p_acct_rm.add_argument("account", help="Account alias, username, or label")
 
     sub.add_parser("jobs", help="List saved transcription jobs.")
 
@@ -148,18 +186,62 @@ def main(argv: list[str] | None = None) -> int:
             install_nemo_speech=not args.no_nemo,
             install_ffmpeg=not args.no_ffmpeg,
             pull_models=args.models,
+            account=args.account,
         )
         _print_json(res)
         return 0 if res.get("ready") else 1
 
     if args.command == "pull":
         try:
-            res = pull_nemo_model(args.model)
+            res = pull_nemo_model(args.model, account=args.account)
             _print_json(res)
             return 0 if res.get("ok") else 1
         except MissingDependenciesError as exc:
             _print_json(exc.payload)
             return 2
+
+    if args.command == "accounts":
+        try:
+            if args.accounts_command == "list":
+                _print_json(get_account_status())
+                return 0
+            if args.accounts_command == "add":
+                token_val: str | None = None
+                token_env_name: str | None = args.token_env
+                if not token_env_name:
+                    if args.token_stdin:
+                        token_val = sys.stdin.read().strip()
+                    else:
+                        token_val = getpass.getpass(f"Hugging Face token for '{args.alias}': ").strip()
+                rec = upsert_account(
+                    alias=args.alias,
+                    token=token_val,
+                    token_env=token_env_name,
+                    username=args.username,
+                    labels=args.label or None,
+                    make_default=args.make_default,
+                )
+                _print_json({"status": "ok", "account": rec})
+                return 0
+            if args.accounts_command == "default":
+                rec = set_default_account(args.account)
+                _print_json({"status": "ok", "account": rec})
+                return 0
+            if args.accounts_command == "label":
+                rec = add_label(args.account, args.label)
+                _print_json({"status": "ok", "account": rec})
+                return 0
+            if args.accounts_command == "unlabel":
+                rec = remove_label(args.account, args.label)
+                _print_json({"status": "ok", "account": rec})
+                return 0
+            if args.accounts_command == "remove":
+                res = remove_account(args.account)
+                _print_json({"status": "ok", **res})
+                return 0
+        except (ValueError, AccountNotFoundError) as exc:
+            _print_json({"status": "error", "error": str(exc)})
+            return 1
 
     if args.command == "jobs":
         _print_json(jm.list_jobs())

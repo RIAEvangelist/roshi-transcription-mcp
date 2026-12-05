@@ -20,6 +20,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
+from .accounts import build_hf_subprocess_env
 from .runtime import (
     MissingDependenciesError,
     RuntimeEnvironment,
@@ -107,7 +108,12 @@ def format_hms(seconds: float) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:02d}"
 
 
-def pull_nemo_model(model_name: str, env: RuntimeEnvironment | None = None) -> dict[str, Any]:
+def pull_nemo_model(
+    model_name: str,
+    env: RuntimeEnvironment | None = None,
+    *,
+    account: str | None = None,
+) -> dict[str, Any]:
     env = env or inspect_runtime()
     if not env.nemo_speech_bin:
         raise MissingDependenciesError(check_readiness(env, require_ffmpeg=False))
@@ -117,6 +123,7 @@ def pull_nemo_model(model_name: str, env: RuntimeEnvironment | None = None) -> d
         capture_output=True,
         text=True,
         timeout=1800,
+        env=build_hf_subprocess_env(account=account),
     )
     elapsed = round(time.monotonic() - t0, 2)
     return {
@@ -143,6 +150,7 @@ def run_standalone_diarization(
     offset: float | None = None,
     min_duration_on: float | None = None,
     min_duration_off: float | None = None,
+    account: str | None = None,
 ) -> tuple[list[DiarizationSegment], PassRecord]:
     env = env or inspect_runtime()
     if not env.nemo_speech_bin:
@@ -179,7 +187,13 @@ def run_standalone_diarization(
         cmd.extend(["--min-duration-off", str(min_duration_off)])
 
     t0 = time.monotonic()
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=3600,
+        env=build_hf_subprocess_env(account=account),
+    )
     elapsed = round(time.monotonic() - t0, 3)
 
     (output_json.with_suffix(".stderr.log")).write_text(proc.stderr or "", encoding="utf-8")
@@ -233,6 +247,7 @@ def run_nemo_asr(
     integrated_diarize: bool = False,
     speech_context: list[str] | None = None,
     speech_context_boost: float | None = None,
+    account: str | None = None,
 ) -> tuple[dict[str, Any], PassRecord]:
     env = env or inspect_runtime()
     if not env.nemo_speech_bin:
@@ -270,7 +285,13 @@ def run_nemo_asr(
             cmd.extend(["--speech-context-boost", str(speech_context_boost)])
 
     t0 = time.monotonic()
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=7200)
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=7200,
+        env=build_hf_subprocess_env(account=account),
+    )
     elapsed = round(time.monotonic() - t0, 3)
 
     (output_json.with_suffix(".stderr.log")).write_text(proc.stderr or "", encoding="utf-8")
@@ -310,6 +331,7 @@ def run_whisper_asr(
     language: str | None = "en",
     initial_prompt: str | None = None,
     precision: str = "auto",
+    account: str | None = None,
 ) -> tuple[dict[str, Any], PassRecord] | None:
     """Run local OpenAI Whisper pass (FP16 or FP32 on CUDA when available) with beam=5 & optional initial_prompt."""
     env = env or inspect_runtime()
@@ -364,7 +386,13 @@ def run_whisper_asr(
         "1" if force_fp32 else "0",
     ]
     t0 = time.monotonic()
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=7200)
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=7200,
+        env=build_hf_subprocess_env(account=account),
+    )
     elapsed = round(time.monotonic() - t0, 3)
     (output_json.with_suffix(".stderr.log")).write_text(proc.stderr or "", encoding="utf-8")
     if proc.returncode != 0 or not output_json.exists():
@@ -689,6 +717,7 @@ def run_transcription_pipeline(
     auto_pull_models: bool = True,
     auto_install_runtime: bool = False,
     env: RuntimeEnvironment | None = None,
+    account: str | None = None,
 ) -> dict[str, Any]:
     """Execute the full local diarization + ASR pipeline into `job_dir/raw/`.
 
@@ -718,6 +747,7 @@ def run_transcription_pipeline(
                 install_ffmpeg=(need_ffmpeg and not env.ffmpeg_bin),
                 pull_models=[] if not auto_pull_models else None,
                 diar_model=diar_model,
+                account=account,
             )
             env = inspect_runtime(profile=profile_key)
             if not env.nemo_speech_bin or (need_ffmpeg and not env.ffmpeg_bin):
@@ -740,7 +770,7 @@ def run_transcription_pipeline(
     if missing_models:
         if auto_pull_models:
             for model_id, _role in missing_models:
-                res = pull_nemo_model(model_id, env=env)
+                res = pull_nemo_model(model_id, env=env, account=account)
                 if not res.get("ok"):
                     readiness = check_readiness(env, profile=profile_key, diar_model=diar_model, require_ffmpeg=need_ffmpeg)
                     readiness["pull_error"] = res.get("stderr") or res.get("stdout")
@@ -777,6 +807,7 @@ def run_transcription_pipeline(
         device=device,
         precision=precision,
         offline=offline_diarization,
+        account=account,
     )
     passes.append(diar_pass)
 
@@ -808,6 +839,7 @@ def run_transcription_pipeline(
             language=language or "en",
             initial_prompt=whisper_prompt,
             precision=precision,
+            account=account,
         )
         if wh_primary:
             primary_payload, primary_pass = wh_primary
@@ -846,6 +878,7 @@ def run_transcription_pipeline(
             verbatim=True,
             integrated_diarize=False,
             speech_context=speech_context,
+            account=account,
         )
         passes.append(primary_pass)
         asr_outputs[primary_name] = primary_payload
@@ -865,6 +898,7 @@ def run_transcription_pipeline(
                 language=language,
                 verbatim=True,
                 speech_context=speech_context,
+                account=account,
             )
             passes.append(sec_pass)
             asr_outputs["parakeet_tdt_mix"] = sec_payload
@@ -881,6 +915,7 @@ def run_transcription_pipeline(
                 language=language,
                 verbatim=True,
                 speech_context=speech_context,
+                account=account,
             )
             passes.append(sec_pass)
             asr_outputs["nemotron_3_5_mix"] = sec_payload
@@ -907,6 +942,7 @@ def run_transcription_pipeline(
                     language=language,
                     verbatim=True,
                     speech_context=speech_context,
+                    account=account,
                 )
                 passes.append(ch_pass)
                 asr_outputs[pname] = ch_payload
@@ -922,6 +958,7 @@ def run_transcription_pipeline(
             language=language or "en",
             initial_prompt=whisper_prompt,
             precision=precision,
+            account=account,
         )
         if wh_res:
             wh_payload, wh_pass = wh_res

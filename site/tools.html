@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070b14">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Technical architecture, hardware-aware quantization & precision tiers, multi-pass audio pipeline, and complete reference for all 15 MCP tools in Roshi's Transcription MCP.">
+  <meta name="description" content="Technical architecture, hardware-aware quantization & precision tiers, Hugging Face multi-account credentials, multi-pass audio pipeline, and complete reference for all 17 MCP tools in Roshi's Transcription MCP.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="stylesheet" href="styles.css">
-  <title>15 MCP Tools &amp; Technical Architecture — Roshi's Transcription MCP</title>
+  <title>17 MCP Tools &amp; Technical Architecture — Roshi's Transcription MCP</title>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -19,14 +19,14 @@
     <div class="header-inner">
       <a class="site-brand" href="index.html">
         <img src="assets/logo.png" alt="" width="38" height="38">
-        <span><strong>Roshi's Transcription MCP</strong><small>v0.1.0 · Local GPU · MCP 2.x</small></span>
+        <span><strong>Roshi's Transcription MCP</strong><small>v0.2.0 · Local GPU · MCP 2.x</small></span>
       </a>
       <nav class="site-nav" aria-label="Primary">
         <ul>
           <li><a href="index.html">Overview</a></li>
           <li><a href="benchmarks.html">Courtroom Benchmark</a></li>
           <li><a href="workflows.html">Courtroom Workflows</a></li>
-          <li><a href="tools.html" aria-current="page">15 MCP Tools &amp; Tech</a></li>
+          <li><a href="tools.html" aria-current="page">17 MCP Tools &amp; Tech</a></li>
           <li><a href="https://github.com/RIAEvangelist/roshi-transcription-mcp" target="_blank" rel="noreferrer">GitHub ↗</a></li>
         </ul>
       </nav>
@@ -36,7 +36,7 @@
   <main id="main-content">
     <section class="section-shell">
       <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> The Nerd Speak · Architecture, Quantization &amp; MCP 2.x API</p>
-      <h1>Hardware-aware local speech engineering. <span>15 clean MCP tools.</span></h1>
+      <h1>Hardware-aware local speech engineering. <span>17 clean MCP tools.</span></h1>
       <p class="lead">
         Zero-config isolated Python venv bootstrapper, bundled <code>imageio-ffmpeg</code> fallback, automatic NVIDIA NeMo-Speech.cpp installation, largest-installed model auto-selection, and strict provenance separation.
       </p>
@@ -86,7 +86,29 @@
     </section>
 
     <section class="section-shell">
-      <h2>Complete Reference: All 15 MCP Tools</h2>
+      <h2>Hugging Face Multi-Account Credentials &amp; Antigravity <code>auth.json</code></h2>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Zero-Leak Credential Store &amp; Sibling Sharing</h3>
+          <ul>
+            <li>Native Antigravity <code>auth.json</code> delivers <code>HF_TOKEN</code> via environment for one-click gated model downloads.</li>
+            <li>Named local accounts live in <code>~/.roshi-transcription-mcp/accounts.json</code> (<code>0600</code> on POSIX, atomic writes) with aliases, usernames, custom labels, and strict masked previews (<code>hf_...abcd</code>)—raw tokens are never returned or logged.</li>
+            <li>Resolution order: explicit <code>account</code> / <code>ROSHI_ACCOUNT</code> / <code>AGY_ACCOUNT</code> → active env → default local account → sibling <code>~/.roshi-model-manager-mcp/accounts.json</code> → safe <code>~/.env</code> fallback.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>CLI &amp; MCP Account Controls</h3>
+          <ul>
+            <li>MCP tools: <code>list_accounts</code>, <code>manage_accounts</code> (<code>list</code>, <code>add</code>, <code>default</code>, <code>label</code>, <code>unlabel</code>, <code>remove</code>), and optional <code>account</code> on <code>pull_model</code> &amp; <code>setup_dependencies</code>.</li>
+            <li>CLI: <code>roshi-transcription-cli accounts list|add|default|label|unlabel|remove</code> with hidden <code>getpass</code> prompt, <code>--token-env</code>, or <code>--token-stdin</code>.</li>
+            <li><code>diarization_doctor</code> surfaces boolean <code>hf_token_configured</code> without exposing secrets.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell">
+      <h2>Complete Reference: All 17 MCP Tools</h2>
       <p class="tool-filter-wrap">
         <label class="tool-filter-label" for="tool-filter">Filter tools by name or capability:</label>
         <input class="tool-filter-input" id="tool-filter" type="search" placeholder="e.g. clip, listen, speaker, replace, setup, render...">
@@ -102,9 +124,11 @@
             </tr>
           </thead>
           <tbody>
-            <tr data-tool-row><td><code>diarization_doctor</code></td><td>Runtime</td><td>Inspects GPU/VRAM, CPU, OS, <code>nemo-speech</code>, FFmpeg, cached models, hardware precision recommendations, and structured readiness alerts.</td></tr>
-            <tr data-tool-row><td><code>setup_dependencies</code></td><td>Runtime</td><td>Auto-installs NVIDIA NeMo-Speech.cpp (official no-admin installer), bundled <code>imageio-ffmpeg</code> / system FFmpeg, and pulls required models.</td></tr>
-            <tr data-tool-row><td><code>pull_model</code></td><td>Runtime</td><td>Downloads any pinned NeMoSpeech model (<code>parakeet-ctc</code>, <code>parakeet-tdt</code>, <code>nemotron-3.5</code>, <code>nemotron-3-diarization</code>, <code>sortformer</code>).</td></tr>
+            <tr data-tool-row><td><code>diarization_doctor</code></td><td>Runtime</td><td>Inspects GPU/VRAM, CPU, OS, <code>nemo-speech</code>, FFmpeg, cached models, boolean <code>hf_token_configured</code> status, hardware precision recommendations, and structured readiness alerts.</td></tr>
+            <tr data-tool-row><td><code>setup_dependencies</code></td><td>Runtime</td><td>Auto-installs NVIDIA NeMo-Speech.cpp (official no-admin installer), bundled <code>imageio-ffmpeg</code> / system FFmpeg, and pulls required models (optional <code>account</code>).</td></tr>
+            <tr data-tool-row><td><code>pull_model</code></td><td>Runtime</td><td>Downloads any pinned NeMoSpeech model (<code>parakeet-ctc</code>, <code>parakeet-tdt</code>, <code>nemotron-3.5</code>, <code>nemotron-3-diarization</code>, <code>sortformer</code>) with optional Hugging Face <code>account</code>.</td></tr>
+            <tr data-tool-row><td><code>list_accounts</code></td><td>Accounts</td><td>Lists stored Hugging Face accounts (aliases, usernames, labels, default flag, masked token previews) and active token resolution source. Never returns raw tokens.</td></tr>
+            <tr data-tool-row><td><code>manage_accounts</code></td><td>Accounts</td><td>Adds/updates, switches default, labels/unlabels, or removes named local Hugging Face accounts in <code>~/.roshi-transcription-mcp/accounts.json</code>.</td></tr>
             <tr data-tool-row><td><code>diarize_audio</code></td><td>Diarization</td><td>Runs standalone Nemotron-3-Diarization or Sortformer v2 and returns timestamped <code>D1</code>/<code>D2</code> speaker segments and speaking totals.</td></tr>
             <tr data-tool-row><td><code>transcribe_and_diarize</code></td><td>Pipeline</td><td>End-to-end diarization + multi-pass ASR + speaker name/title ID + auto-caption extraction + court rendering (supports <code>precision</code>, <code>primary_asr</code>, <code>roster</code>, <code>show_status_badge</code>, <code>status_banner</code>).</td></tr>
             <tr data-tool-row><td><code>list_jobs</code></td><td>Jobs</td><td>Lists saved transcription jobs in <code>~/RoshiTranscripts/</code> ordered newest first with durations, counts, and output file links.</td></tr>

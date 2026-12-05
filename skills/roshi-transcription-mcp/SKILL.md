@@ -15,7 +15,17 @@ Connects Antigravity (and any MCP client such as Codex or Claude Desktop) to you
   - `transcribe_and_diarize` and `diarize_audio` automatically pull missing indexed NeMoSpeech models when `auto_pull_models=True` (default).
   - If `nemo-speech` (or FFmpeg / a model pull) is missing or fails, the tool returns a structured `status="missing_dependencies"` payload listing every missing item, exact `manual_commands`, and a `recommended_tool_call` (`setup_dependencies`).
   - When you see `status="missing_dependencies"`, **alert the user** and either call `setup_dependencies(profile=..., install_nemo_speech=True, install_ffmpeg=True)` to install everything automatically or share the manual install commands.
-- You can also pull any individual model anytime with `pull_model("parakeet-tdt")` or `pull_model("sortformer")`.
+- You can also pull any individual model anytime with `pull_model("parakeet-tdt")` or `pull_model("sortformer")` (optionally passing `account="work"` or a label for gated Hugging Face models).
+
+## 1b. Hugging Face Multi-Account Credentials (Gated Models & `auth.json`)
+
+- **Antigravity `auth.json`**: The plugin declares an optional `huggingface` API-key provider delivering `HF_TOKEN` into the environment.
+- **MCP tools**:
+  - Call `list_accounts()` to inspect stored Hugging Face accounts (aliases, usernames, labels, masked previews like `hf_...abcd`) and active credential resolution (`hf_token_configured`, `active_source`).
+  - Call `manage_accounts(action="add|default|label|unlabel|remove|list", ...)` to manage named accounts in `~/.roshi-transcription-mcp/accounts.json` (`0600` on POSIX, never returning raw tokens).
+- **Resolution order**: `account` param / `ROSHI_ACCOUNT` / `AGY_ACCOUNT` (matching alias, username, or label) → active env (`HF_TOKEN` / `HUGGING_FACE_HUB_TOKEN` / `HUGGINGFACE_TOKEN`) → default local stored account → sibling `~/.roshi-model-manager-mcp/accounts.json` default HF account → safe `~/.env` fallback.
+- **CLI**: `roshi-transcription-cli accounts list|add|default|label|unlabel|remove` (with hidden `getpass` entry, `--token-env`, or `--token-stdin`).
+- **Safety**: Never display, log, or echo raw `HF_TOKEN` values; `diarization_doctor()` surfaces only boolean `hf_token_configured`.
 
 ## 2. Transcribe, Diarize & Identify Speakers (End-to-End)
 

@@ -18,6 +18,15 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
+from .accounts import (
+    AccountNotFoundError,
+    add_label,
+    get_account_status,
+    remove_account,
+    remove_label,
+    set_default_account,
+    upsert_account,
+)
 from .engine import pull_nemo_model, run_standalone_diarization
 from .jobs import JobManager
 from .runtime import (
@@ -92,6 +101,7 @@ def setup_dependencies(
     install_nemo_speech: bool = True,
     install_ffmpeg: bool = True,
     pull_models: list[str] | None = None,
+    account: str | None = None,
 ) -> dict[str, Any]:
     """Install missing NeMo-Speech.cpp runtime, FFmpeg, and required models automatically.
 
@@ -100,12 +110,14 @@ def setup_dependencies(
         install_nemo_speech: Run NVIDIA's official NeMo-Speech.cpp installer if nemo-speech is missing (default True).
         install_ffmpeg: Install bundled imageio-ffmpeg / system FFmpeg if ffmpeg is missing (default True).
         pull_models: Optional explicit list of model aliases/repos to pull; omit to pull all models required by profile.
+        account: Optional Hugging Face account alias, username, or label for gated model pulls.
     """
     return ensure_dependencies(
         profile=profile,
         install_nemo_speech=install_nemo_speech,
         install_ffmpeg=install_ffmpeg,
         pull_models=pull_models,
+        account=account,
     )
 
 
@@ -113,7 +125,8 @@ def setup_dependencies(
     title="Pull NeMoSpeech Model",
     description=(
         "Download a pinned model into the local NeMoSpeech cache (for example 'parakeet-tdt', "
-        "'nemotron-3.5', 'nemotron-3-diarization', or 'sortformer'). Returns a structured "
+        "'nemotron-3.5', 'nemotron-3-diarization', or 'sortformer'). Optionally specify a named "
+        "Hugging Face account alias, username, or label for gated models. Returns a structured "
         "missing_dependencies alert if NeMo-Speech.cpp is not installed."
     ),
     annotations=ToolAnnotations(
@@ -124,12 +137,129 @@ def setup_dependencies(
         open_world_hint=True,
     ),
 )
-def pull_model(model_name: str) -> dict[str, Any]:
+def pull_model(model_name: str, account: str | None = None) -> dict[str, Any]:
     """Pull an indexed NeMoSpeech model via `nemo-speech pull`."""
     try:
-        return pull_nemo_model(model_name)
+        return pull_nemo_model(model_name, account=account)
     except MissingDependenciesError as exc:
         return exc.payload
+
+
+# ----------------------------------------------------------------------
+# Hugging Face Multi-Account Credential Management
+# ----------------------------------------------------------------------
+
+
+@mcp.tool(
+    title="List Hugging Face Accounts",
+    description=(
+        "List configured local Hugging Face accounts (aliases, usernames, labels, default flag, "
+        "and masked token previews) plus active token resolution status (env / auth.json / local store / "
+        "sibling Model Manager / ~/.env). Never returns raw HF_TOKEN values."
+    ),
+    annotations=ToolAnnotations(
+        title="List Hugging Face Accounts",
+        read_only_hint=True,
+        destructive_hint=False,
+        idempotent_hint=True,
+        open_world_hint=False,
+    ),
+)
+def list_accounts() -> dict[str, Any]:
+    """Return sanitized Hugging Face account inventory and active credential status."""
+    return get_account_status()
+
+
+@mcp.tool(
+    title="Manage Hugging Face Accounts",
+    description=(
+        "Manage named local Hugging Face accounts in ~/.roshi-transcription-mcp/accounts.json "
+        "for gated diarization and ASR models. Actions: 'list', 'add' (or 'upsert'), "
+        "'default' (or 'set_default'), 'label' (or 'add_label'), 'unlabel' (or 'remove_label'), "
+        "and 'remove' (or 'delete'). Never returns raw HF_TOKEN values."
+    ),
+    annotations=ToolAnnotations(
+        title="Manage Hugging Face Accounts",
+        read_only_hint=False,
+        destructive_hint=False,
+        idempotent_hint=False,
+        open_world_hint=False,
+    ),
+)
+def manage_accounts(
+    action: str = "list",
+    alias: str | None = None,
+    token: str | None = None,
+    token_env: str | None = None,
+    username: str = "",
+    label: str | None = None,
+    make_default: bool = False,
+) -> dict[str, Any]:
+    """Add, update, label, switch default, or remove local Hugging Face accounts (never returning raw tokens)."""
+    act = (action or "list").strip().lower()
+    try:
+        if act == "list":
+            return {"status": "ok", "action": "list", **get_account_status()}
+
+        if act in ("add", "upsert"):
+            if not alias or not alias.strip():
+                return {"status": "error", "error": "alias is required for action='add'."}
+            labels_list = [label.strip()] if (label and label.strip()) else None
+            rec = upsert_account(
+                alias=alias,
+                token=token,
+                token_env=token_env,
+                username=username,
+                labels=labels_list,
+                make_default=make_default,
+            )
+            status = get_account_status()
+            return {
+                "status": "ok",
+                "action": "add",
+                "account": rec,
+                "default_account": status["default_account"],
+                "hf_token_configured": status["hf_token_configured"],
+            }
+
+        if act in ("default", "set_default"):
+            if not alias or not alias.strip():
+                return {"status": "error", "error": "alias (or username/label) is required for action='default'."}
+            rec = set_default_account(alias)
+            return {
+                "status": "ok",
+                "action": "default",
+                "account": rec,
+                "default_account": rec["alias"],
+            }
+
+        if act in ("label", "add_label"):
+            if not alias or not alias.strip() or not label or not label.strip():
+                return {"status": "error", "error": "Both alias and label are required for action='label'."}
+            rec = add_label(alias, label)
+            return {"status": "ok", "action": "label", "account": rec}
+
+        if act in ("unlabel", "remove_label"):
+            if not alias or not alias.strip() or not label or not label.strip():
+                return {"status": "error", "error": "Both alias and label are required for action='unlabel'."}
+            rec = remove_label(alias, label)
+            return {"status": "ok", "action": "unlabel", "account": rec}
+
+        if act in ("remove", "delete"):
+            if not alias or not alias.strip():
+                return {"status": "error", "error": "alias (or username/label) is required for action='remove'."}
+            res = remove_account(alias)
+            return {"status": "ok", "action": "remove", **res}
+
+        return {
+            "status": "error",
+            "error": (
+                f"Unsupported action '{action}'. Use one of: "
+                "'list', 'add', 'default', 'label', 'unlabel', 'remove'."
+            ),
+        }
+    except (ValueError, AccountNotFoundError) as exc:
+        return {"status": "error", "error": str(exc)}
 
 
 
