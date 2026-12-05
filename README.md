@@ -1,24 +1,49 @@
 <!-- mcp-name: io.github.RIAEvangelist/roshi-transcription-mcp -->
 
 <p align="center">
-  <a href="https://riaevangelist.github.io/roshi-transcription-mcp/"><img src="https://raw.githubusercontent.com/RIAEvangelist/roshi-transcription-mcp/main/assets/roshi-transcription-mcp-header.png" alt="Roshi's Transcription MCP — Roshi meditating in a classic mahogany courtroom with glowing multi-speaker audio waveforms and court transcript" width="100%"></a>
+  <a href="https://riaevangelist.github.io/roshi-transcription-mcp/"><img src="assets/roshi-transcription-mcp-header.png" alt="Roshi's Transcription MCP — Roshi meditating in a classic mahogany courtroom with glowing multi-speaker audio waveforms and court transcript" width="100%"></a>
 </p>
 
 <h1 align="center">Roshi's Transcription MCP</h1>
 
 <p align="center">
   <strong>100% Local GPU Court-Grade Transcription, Speaker Identification &amp; Audio Verification</strong><br>
-  Antigravity Plugin · Claude Code &amp; Codex Plugin · Open MCP 2.x Server · Standalone CLI
+  Hermes · Antigravity · Claude Code · OpenAI Codex · VS Code / Copilot · Open MCP 2.x Server · Standalone CLI
 </p>
 
 <p align="center">
-  <a href="https://riaevangelist.github.io/roshi-transcription-mcp/"><strong>Live Documentation Site</strong></a> ·
-  <a href="https://riaevangelist.github.io/roshi-transcription-mcp/benchmarks.html"><strong>Real Courtroom Benchmark (5 Models)</strong></a> ·
-  <a href="https://riaevangelist.github.io/roshi-transcription-mcp/workflows.html"><strong>Plain-English Workflows</strong></a> ·
-  <a href="https://pypi.org/project/roshi-transcription-mcp/"><strong>PyPI (<code>uvx</code>)</strong></a> ·
-  <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-transcription-mcp"><strong>Official MCP Registry</strong></a> ·
-  <a href="https://glama.ai/mcp/servers/RIAEvangelist/roshi-transcription-mcp"><strong>Glama</strong></a>
+  <a href="https://riaevangelist.github.io/roshi-transcription-mcp/"><strong>Documentation Site</strong></a> ·
+  <a href="https://riaevangelist.github.io/roshi-transcription-mcp/benchmarks.html">Courtroom Benchmark</a> ·
+  <a href="https://riaevangelist.github.io/roshi-transcription-mcp/workflows.html">Plain-English Workflows</a> ·
+  <a href="https://riaevangelist.github.io/roshi-transcription-mcp/tools.html">17 MCP Tools</a> ·
+  <a href="https://github.com/RIAEvangelist/roshi-transcription-mcp"><strong>GitHub Repository</strong></a>
 </p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.2.0-d4a853?style=flat-square" alt="Version 0.2.0">
+  <img src="https://img.shields.io/badge/python-%3E%3D3.10-38bdf8?style=flat-square&logo=python&logoColor=white" alt="Python >=3.10">
+  <img src="https://img.shields.io/badge/MCP-2.x%20stdio%20%2B%20HTTP-0ea5e9?style=flat-square" alt="MCP 2.x stdio + HTTP">
+  <img src="https://img.shields.io/badge/hosts-Hermes%20%7C%20Antigravity%20%7C%20Claude%20%7C%20Codex%20%7C%20VS%20Code-1e293b?style=flat-square" alt="Hermes | Antigravity | Claude | Codex | VS Code">
+  <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square" alt="Windows | macOS | Linux">
+  <img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT License">
+  <a href="https://pypi.org/project/roshi-transcription-mcp/"><img src="https://img.shields.io/pypi/v/roshi-transcription-mcp?color=00897B&label=PyPI" alt="PyPI"></a>
+  <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-transcription-mcp"><img src="https://img.shields.io/badge/MCP%20Registry-listed-38bdf8" alt="Official MCP Registry"></a>
+</p>
+
+<p align="center">
+  <strong>Directories &amp; Registries:</strong>
+  <a href="https://pypi.org/project/roshi-transcription-mcp/"><strong>PyPI</strong></a> ·
+  <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-transcription-mcp"><strong>Official MCP Registry</strong></a> ·
+  <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-transcription-mcp"><strong>Glama Directory</strong></a>
+</p>
+
+<p align="center">
+  <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-transcription-mcp">
+    <img width="380" height="200" src="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-transcription-mcp/badge" alt="Roshi's Transcription MCP on Glama" />
+  </a>
+</p>
+
+> **100% Local-First Software:** Installed and run locally on **your own machine, device, or private server** — never a cloud SaaS. All data, vaults, and credentials remain on hardware you control (defaults to `local_only`; optional Bearer-authenticated Intranet/LAN hosting is opt-in).
 
 ---
 
@@ -198,7 +223,7 @@ Some Hugging Face repositories (such as gated NVIDIA diarization/ASR weights or 
   roshi-transcription-cli accounts remove work
   ```
 
-### All 17 MCP Tools
+### All 18 MCP Tools
 
 | Tool | Purpose |
 |---|---|
@@ -218,6 +243,16 @@ Some Hugging Face repositories (such as gated NVIDIA diarization/ASR weights or 
 | `replace_transcript_terms` | Global find/replace for recurring misspellings/names with `dry_run` preview & auto re-render |
 | `search_transcript` | Search turns by keyword, regex, speaker, time window, or model disagreement (`uncertain_only=True`) |
 | `render_court_transcript` | Render/re-render court PDF, DOCX, line-numbered MD/TXT, timestamped MD, SRT, and VTT with full toggles |
+| `manage_hosting` | Control Local-Only / Intranet (LAN) hosting, Sanctuary Status Dashboard (`https://roshi.transcription.local/`), and Bearer token rotation |
+
+### Local-Only / Intranet Hosting & Sanctuary Status Dashboard (`https://roshi.transcription.local/`)
+
+Roshi's Transcription MCP runs over **`stdio`** by default in strict **`local_only`** mode, and includes an opt-in **Sanctuary Status & Hosting Dashboard** at `https://roshi.transcription.local/` plus optional **Streamable HTTP MCP** hosting for peer devices on your private LAN:
+
+- **MCP tool**: `manage_hosting(action="status"|"enable_intranet"|"disable_intranet"|"start"|"stop"|"rotate_token", require_auth=True)`
+- **CLI**: `roshi-transcription-cli hosting status|start|stop|enable-intranet|disable-intranet|rotate-token|serve [--mcp-http --intranet]`
+- **Bearer Auth Guard**: Enabling `intranet` automatically generates an `rsh_...` Bearer token stored with `0600` permissions in `~/.roshi-transcription-mcp/hosting.json`. Non-loopback requests require `Authorization: Bearer <token>`, status calls expose only masked previews (`rsh_...abcd`), and token reveal is strictly loopback-only.
+- **Central Control Plane**: Automatically registers and syncs live exposure (`local_only` / `intranet`) with **Roshi's Server Manager** (`https://roshi.servers.local/`).
 
 ---
 

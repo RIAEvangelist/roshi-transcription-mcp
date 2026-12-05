@@ -64,6 +64,13 @@ Connects Antigravity (and any MCP client such as Codex or Claude Desktop) to you
   - Word Index (Concordance): 2-column alphabetical `page:line` index matching the exact PDF/DOCX/TXT/MD pagination.
   - Source, Method & Attribution Record: SHA-256 hash, duration, passes executed, mixed-cluster disclosures, and honest non-certification notice.
 
+## 5. Local-Only / Intranet (LAN) Hosting & Sanctuary Status Dashboard
+
+- **Default**: Runs over `stdio` in strict `local_only` mode.
+- **MCP tool**: `manage_hosting(action="status"|"enable_intranet"|"disable_intranet"|"start"|"stop"|"rotate_token", require_auth=True)` controls the built-in Sanctuary Status & Hosting Dashboard (`https://roshi.transcription.local/`) and syncs exposure with `roshi-server-manager-mcp` (`https://roshi.servers.local/`).
+- **CLI**: `roshi-transcription-cli hosting status|start|stop|enable-intranet|disable-intranet|rotate-token|serve [--mcp-http --intranet]`.
+- **Security**: Bearer auth (`rsh_...`, stored in `~/.roshi-transcription-mcp/hosting.json`) is enforced on all non-loopback requests in `intranet` mode; only masked previews (`rsh_...abcd`) are returned by status/tool outputs, and token reveal is strictly loopback-only.
+
 <!-- ROSHI-ECOSYSTEM-INTEGRATION -->
 <!-- ROSHI-AGENT-BOARD-HERMES-V2 -->
 ## Roshi / TWiN Ecosystem & Hostname (`https://roshi.transcription.local`)

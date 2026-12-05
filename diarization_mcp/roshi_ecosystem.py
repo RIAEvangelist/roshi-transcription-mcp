@@ -192,6 +192,7 @@ def register_with_server_manager(
     local_hostname: str,
     port: int | None = None,
     bind_host: str = "127.0.0.1",
+    expected_exposure: str = "local_only",
     category: str = "mcp",
     avatar_preset: str = "mcp-bridge",
     health_url: str = "",
@@ -213,6 +214,7 @@ def register_with_server_manager(
             ),
         }
 
+    exp = expected_exposure if expected_exposure in ("local_only", "intranet", "exposed_internet") else "local_only"
     payload: dict[str, Any] = {
         "server_id": server_id,
         "name": name,
@@ -220,7 +222,7 @@ def register_with_server_manager(
         "local_hostname": local_hostname,
         "port": port,
         "bind_host": bind_host,
-        "expected_exposure": "local_only",
+        "expected_exposure": exp,
         "category": category,
         "avatar_kind": "preset",
         "avatar_value": avatar_preset,
