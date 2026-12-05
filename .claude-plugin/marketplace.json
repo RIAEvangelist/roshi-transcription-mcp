@@ -5,14 +5,14 @@
     "url": "https://github.com/RIAEvangelist"
   },
   "metadata": {
-    "description": "Official plugin marketplace for Roshi's Transcription MCP — local GPU NVIDIA Nemotron-3-Diarization, multi-pass ASR, speaker name/title ID, audio clip review, corrections, and court-reporter transcript generation.",
-    "version": "0.1.0"
+    "description": "Official plugin marketplace for Roshi's Transcription MCP \u2014 local GPU NVIDIA Nemotron-3-Diarization, multi-pass ASR, speaker name/title ID, audio clip review, corrections, and court-reporter transcript generation.",
+    "version": "0.1.1"
   },
   "plugins": [
     {
       "name": "roshi-transcription-mcp",
       "description": "Local GPU NVIDIA Nemotron-3-Diarization & multi-pass ASR MCP server & skill with automatic speaker name/title identification, unsure-speaker audio clipping, word/speaker corrections, and court-reporter PDF/DOCX/MD/TXT/SRT generation.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "./"
     }
   ]

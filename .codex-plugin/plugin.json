@@ -1,6 +1,6 @@
 {
   "name": "roshi-transcription-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local GPU NVIDIA Nemotron-3-Diarization & multi-pass ASR MCP server and workflow skill: automatically identifies speakers by name and/or title and generates court-reporter style transcripts (PDF, DOCX, line-numbered MD/TXT, SRT).",
   "author": {
     "name": "RIAEvangelist (Brandon Nozaki Miller)",

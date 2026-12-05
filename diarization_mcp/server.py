@@ -741,7 +741,26 @@ def render_court_transcript(
     )
 
 
+
+# Roshi / TWiN ecosystem auto-registration (non-blocking; no-op if roshi-server-manager-mcp not installed)
+def _register_roshi_ecosystem() -> None:
+    try:
+        from .roshi_ecosystem import register_async
+        register_async(
+            server_id='roshi-transcription-mcp',
+            name="Roshi's Transcription MCP",
+            blurb='Local GPU NVIDIA Nemotron diarization & multi-pass ASR producing court-reporter style transcripts.',
+            local_hostname='roshi.transcription.local',
+            port=None,
+            category='ai',
+            avatar_preset='ai-shrine',
+            health_url='',
+        )
+    except Exception:
+        pass
+
 def main() -> None:
+    _register_roshi_ecosystem()
     mcp.run(transport="stdio")
 
 

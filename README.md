@@ -199,3 +199,34 @@ If dependencies are missing on a fresh machine:
 ## License
 
 MIT License — see [LICENSE](LICENSE). Built by **RIAEvangelist (Roshi)**.
+
+<!-- ROSHI-ECOSYSTEM-INTEGRATION -->
+## Roshi & TWiN Ecosystem Integration (`roshi.transcription.local`)
+
+- **Canonical Local Hostname:** `roshi.transcription.local` (zero-config browser alias: `roshi.transcription.localhost`)
+- **Server Manager Preference (`roshi-server-manager-mcp`):** Automatically detects and registers with `roshi.servers.local` (`http://127.0.0.1:8790`) whenever installed, and proceeds gracefully standalone if you opt not to install it.
+- **Local AI Models (`roshi-model-manager-mcp`):** Prefers `roshi.models.local` (`http://127.0.0.1:8780`) for shared GPU VRAM leases and local model reuse when installed; runs standalone if declined.
+- **Preferred Sibling Roshi MCPs:** `roshi-server-manager-mcp`, `roshi-model-manager-mcp`, `roshi-speech-mcp`, `roshi-recorder-mcp`
+
+### Multi-Host Install (Antigravity · Hermes · VS Code / GitHub Copilot · Codex · Claude Code)
+
+- **VS Code / GitHub Copilot** (`.vscode/mcp.json` included in this repo):
+  ```json
+  {
+    "servers": {
+      "roshi-transcription-mcp": {
+        "type": "stdio",
+        "command": "python",
+        "args": ["bootstrap_mcp.py"]
+      }
+    }
+  }
+  ```
+- **Nous Research Hermes Agent** (`config.yaml`):
+  ```yaml
+  mcp_servers:
+    roshi-transcription-mcp:
+      command: python
+      args: ["bootstrap_mcp.py"]
+  ```
+- **Official MCP Registry / GitHub MCP Registry / PyPI:** `io.github.RIAEvangelist/roshi-transcription-mcp` (`pip install roshi-transcription-mcp`)

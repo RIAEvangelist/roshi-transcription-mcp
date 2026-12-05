@@ -1,7 +1,7 @@
 {
   "name": "roshi-transcription-mcp",
   "displayName": "Roshi's Transcription MCP",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local GPU Nemotron speaker diarization and multi-pass transcription (Nemotron-3.5, Parakeet TDT v3, optional Whisper) that identifies speakers by name and/or title and generates court-reporter formatted transcripts (PDF, DOCX, line-numbered MD/TXT, SRT).",
   "author": {
     "name": "RIAEvangelist (Roshi)",

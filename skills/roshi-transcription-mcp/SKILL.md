@@ -53,3 +53,10 @@ Connects Antigravity (and any MCP client such as Codex or Claude Desktop) to you
   - Page 3+: 28 lines/page (court proceedings default) or 25 lines/page (audio/deposition default) in 12pt Courier monospace inside a bordered frame with left-gutter line numbers, 10-space indented speaker turns (`THE COURT:`, `MR. MILLER:`), flush-left continuation lines, and optional inline timestamps.
   - Word Index (Concordance): 2-column alphabetical `page:line` index matching the exact PDF/DOCX/TXT/MD pagination.
   - Source, Method & Attribution Record: SHA-256 hash, duration, passes executed, mixed-cluster disclosures, and honest non-certification notice.
+
+<!-- ROSHI-ECOSYSTEM-INTEGRATION -->
+## Roshi / TWiN Ecosystem & Hostname (`roshi.transcription.local`)
+
+- Canonical local hostname: `roshi.transcription.local` (prefers `roshi-server-manager-mcp` when installed; degrades cleanly standalone if declined).
+- **Local AI Models (`roshi-model-manager-mcp`):** Prefers `roshi.models.local` (`http://127.0.0.1:8780`) for shared GPU VRAM leases and local model reuse when installed; runs standalone if declined.
+- Preferred sibling Roshi MCPs: `roshi-server-manager-mcp`, `roshi-model-manager-mcp`, `roshi-speech-mcp`, `roshi-recorder-mcp`.
