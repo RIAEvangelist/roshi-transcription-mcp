@@ -53,9 +53,18 @@ mcp = MCPServer(
         "Local GPU speaker diarization (NVIDIA Nemotron-3-Diarization) and multi-pass transcription "
         "(Nemotron-3.5 ASR, Parakeet TDT v3, optional Whisper) with automatic speaker identification "
         "by name and/or title and court-reporter style transcript generation (PDF, DOCX, line-numbered "
-        "Markdown/TXT, timestamped review Markdown, SRT/VTT). If any tool returns "
-        "status='missing_dependencies', alert the user about the missing runtimes/models and either "
-        "call setup_dependencies(...) to install/pull them automatically or share the manual commands."
+        "Markdown/TXT, timestamped review Markdown, SRT/VTT). "
+        "MANDATORY SPEAKER INFERENCE POLICY: Always do your best to infer the title, name, or both for "
+        "every speaker based on full conversational context (self-introductions, greeting and direct-address "
+        "reply pairing across nearby turns, legal/courtroom/police/medical/counseling/family/service role cues, "
+        "recording title/metadata, and supplied roster). Never leave speakers as generic placeholders "
+        "('SPEAKER 1', 'D1') when context supports an honest inferred name, title/role, or both; pass any known "
+        "names/roles via `roster` and follow up with `update_speakers` / `reidentify_speakers` when context "
+        "reveals a speaker's identity. Never fabricate a proper name not supported by context or roster, and "
+        "always disclose provenance (`self_intro`, `direct_address`, `role_heuristic`, `context_llm`, `roster_match`, "
+        "`manual`). "
+        "If any tool returns status='missing_dependencies', alert the user about the missing runtimes/models and "
+        "either call setup_dependencies(...) to install/pull them automatically or share the manual commands."
     ),
 )
 

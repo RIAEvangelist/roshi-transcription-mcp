@@ -12,11 +12,31 @@ Combines:
 
 from __future__ import annotations
 
+import json
 import re
+import ssl
+import urllib.request
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
+
+# Canonical MCP System Control Prompt for contextual speaker identification (name, title, or both).
+# Governs both local LLM inference passes (via Roshi Environment / Model Manager) and AI agents
+# orchestrating transcription / diarization jobs.
+SPEAKER_INFERENCE_SYSTEM_PROMPT = (
+    "You are an objective forensic & conversational speaker-identification analyst inside Roshi's Transcription MCP. "
+    "You MUST always do your best to infer the name, title/role, or both for every speaker cluster based on full context: "
+    "spoken self-introductions (including first-name-only intros like 'Hi, I'm Brandon' or 'Thank you for calling X, this is Sarah'), "
+    "greetings and direct-address reply pairing across nearby turns ('Hey Isaac, how are you?' -> replying cluster), "
+    "courtroom/legal/police/medical/counseling/family/customer-service role cues (e.g., Judge, Court Clerk, Attorney/Counsel, "
+    "Officer/Dispatcher, Doctor/Clinician, Therapist/Advisor, Representative/Intake, Father/Mother/Parent), "
+    "recording title/metadata, and any supplied roster. "
+    "Never leave a speaker as a generic placeholder ('SPEAKER 1', 'D1') when conversational context supports an honest "
+    "inferred name, title/role, or both (e.g. 'Brandon', 'Isaac (Advisor)', 'Officer Ramirez', 'THE COURT', 'Intake Representative'). "
+    "Never fabricate a proper name that is not spoken, directly addressed, or supplied in metadata/roster; when only a role/title "
+    "is supported by context, provide that accurate role/title and cite exact turn evidence."
+)
 
 
 HONORIFICS = {
@@ -64,7 +84,191 @@ NON_NAME_WORDS = {
     "representing", "present", "today", "in", "for", "from", "with", "on", "of", "and",
     "retired", "superior", "temporary", "assigned", "pro", "per", "se", "not", "just",
     "going", "trying", "asking", "saying", "sorry", "hi", "hello", "hey", "everyone",
+    "really", "actually", "literally", "fine", "great", "sure", "maybe", "doing", "ready",
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+    "january", "february", "march", "april", "june", "july", "august", "september",
+    "october", "november", "december",
 }
+
+# Everyday, legal, police, medical, counseling, family & service contextual role heuristics
+_CONTEXTUAL_ROLE_PATTERNS: list[tuple[re.Pattern[str], str, str, float, str]] = [
+    (
+        re.compile(
+            r"\b(thank you for calling|how can i help you|how may i (?:help|assist|direct)|"
+            r"this call (?:is|may be) recorded|recorded line|can i get your (?:account|case|policy|order) number|"
+            r"let me pull up your (?:account|file|record)|transfer you to|billing department|cancel(?:lation)? department)\b",
+            re.IGNORECASE,
+        ),
+        "Representative",
+        "Representative",
+        4.5,
+        "institutional call-handling phrasing",
+    ),
+    (
+        re.compile(
+            r"\b(police department|this is dispatch|we can send an officer|badge number|watch commander|"
+            r"precinct \d+|incident report number|internal affairs|law enforcement|officer on duty)\b",
+            re.IGNORECASE,
+        ),
+        "Police / Dispatch",
+        "Officer / Dispatcher",
+        5.0,
+        "law-enforcement / dispatch phrasing",
+    ),
+    (
+        re.compile(
+            r"\b(my client|opposing counsel|on behalf of my client|our firm|retainer agreement|"
+            r"i will file (?:a |an )?(?:motion|ex parte|subpoena|brief)|legal representation|"
+            r"attorney[- ]client|discovery request)\b",
+            re.IGNORECASE,
+        ),
+        "Counsel",
+        "Attorney",
+        5.0,
+        "legal counsel phrasing",
+    ),
+    (
+        re.compile(
+            r"\b(what is it that you feel like i can do|how are you (?:coping|holding up|feeling)|"
+            r"let's talk through|safety plan|support session|advocate|as your counselor|as your therapist)\b",
+            re.IGNORECASE,
+        ),
+        "Advisor / Counselor",
+        "Advisor / Counselor",
+        4.0,
+        "counseling / advisory phrasing",
+    ),
+    (
+        re.compile(
+            r"\b(your prescription|dosage|milligrams|diagnosis|lab results|your symptoms|"
+            r"follow[- ]up appointment|medical chart|let's schedule your (?:exam|scan|visit))\b",
+            re.IGNORECASE,
+        ),
+        "Clinician",
+        "Doctor / Clinician",
+        4.5,
+        "clinical / medical phrasing",
+    ),
+    (
+        re.compile(
+            r"\b(supervised visitation|visitation (?:report|notes|supervisor)|monitoring the visit|"
+            r"exchange location|pick[- ]up and drop[- ]off)\b",
+            re.IGNORECASE,
+        ),
+        "Visitation Supervisor",
+        "Supervisor",
+        4.0,
+        "visitation supervision phrasing",
+    ),
+]
+
+
+def _discover_running_local_llm() -> dict[str, str] | None:
+    """Query Roshi Environment / Model Manager for any currently running local OpenAI-compatible LLM."""
+    ctx = ssl._create_unverified_context()
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+        urllib.request.HTTPSHandler(context=ctx),
+    )
+    for url in (
+        "https://roshi.env.local/api/v1/models/status",
+        "https://roshi.models.local/api/v1/status",
+    ):
+        try:
+            with opener.open(url, timeout=0.9) as resp:
+                if resp.status != 200:
+                    continue
+                data = json.loads(resp.read().decode("utf-8"))
+        except Exception:
+            continue
+        instances = data.get("managed_instances") or data.get("instances") or []
+        for inst in instances:
+            if not isinstance(inst, dict):
+                continue
+            mod = str(inst.get("modality") or "").lower()
+            tags = [str(t).lower() for t in (inst.get("task_tags") or [])]
+            if mod in ("llm", "chat", "text") or any(t in ("llm", "chat", "summarize") for t in tags):
+                ep = str(inst.get("endpoint") or inst.get("base_url") or inst.get("url") or "").rstrip("/")
+                if ep:
+                    return {
+                        "endpoint": ep,
+                        "model": str(inst.get("api_model") or inst.get("model_id") or inst.get("display_name") or "local"),
+                        "display_name": str(inst.get("display_name") or inst.get("model_id") or "Local LLM"),
+                    }
+    return None
+
+
+def _infer_speakers_via_local_llm(
+    turns: list[dict[str, Any]],
+    unresolved_clusters: list[str],
+    *,
+    known_identities: dict[str, dict[str, Any]],
+    roster_entries: list[RosterEntry],
+    recording_context: str = "",
+) -> dict[str, dict[str, Any]]:
+    """Ask a running local LLM (via Roshi Model Manager) to infer name/title/role for unresolved clusters."""
+    if not unresolved_clusters or not turns:
+        return {}
+    llm = _discover_running_local_llm()
+    if not llm:
+        return {}
+    excerpt_lines = []
+    for t in turns[:140]:
+        cid = str(t.get("cluster_id") or "UNASSIGNED")
+        txt = " ".join(str(t.get("text") or "").split())
+        if txt:
+            excerpt_lines.append(f"[{cid}] {txt[:220]}")
+    roster_str = ", ".join(
+        " ".join(x for x in (e.honorific, e.name, f"({e.role or e.title})" if (e.role or e.title) else "") if x)
+        for e in roster_entries
+    )
+    known_str = ", ".join(
+        f"{cid}={info.get('name') or info.get('title') or info.get('role')}"
+        for cid, info in known_identities.items()
+        if info.get("name") or info.get("title") or info.get("role")
+    )
+    user_prompt = (
+        f"Context: {recording_context or 'Audio recording'}\n"
+        f"Roster hints: {roster_str or 'None'}\n"
+        f"Already identified: {known_str or 'None'}\n"
+        f"Target clusters to identify: {', '.join(unresolved_clusters)}\n\n"
+        "Return ONLY valid JSON mapping each target cluster_id to:\n"
+        '{"name": "string or null", "title": "string or null", "role": "string or null", '
+        '"evidence": "short quote or reasoning"}\n\n'
+        "Transcript excerpt:\n" + "\n".join(excerpt_lines)[:9500]
+    )
+    ep = llm["endpoint"]
+    chat_url = ep if ep.endswith("/chat/completions") else (f"{ep}/v1/chat/completions" if not ep.endswith("/v1") else f"{ep}/chat/completions")
+    payload = {
+        "model": llm["model"],
+        "temperature": 0.1,
+        "max_tokens": 600,
+        "messages": [
+            {"role": "system", "content": SPEAKER_INFERENCE_SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt},
+        ],
+    }
+    ctx = ssl._create_unverified_context()
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+        urllib.request.HTTPSHandler(context=ctx),
+    )
+    req = urllib.request.Request(
+        chat_url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with opener.open(req, timeout=22.0) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        content = str(body["choices"][0]["message"]["content"]).strip()
+        if content.startswith("```"):
+            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.S).strip()
+        parsed = json.loads(content)
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
 
 
 @dataclass
@@ -444,6 +648,8 @@ def identify_speakers(
     roster_text: str | None = None,
     roster_file: str | Path | None = None,
     label_style: str = "court_standard",
+    recording_context: str = "",
+    use_local_llm: bool = True,
 ) -> dict[str, dict[str, Any]]:
     """Infer speaker names, titles, and court-reporter labels from turns + optional roster.
 
@@ -485,12 +691,12 @@ def identify_speakers(
         low = text.lower()
 
         # --- A. Self-introductions ---
-        # Pattern 1: "My name is <Name>" / "This is <Name> calling/speaking" / "I am <Name>" / "I'm <Name>"
+        # Pattern 1: "My name is <Name>" / "This is <Name>" / "I'm <Name>" / "Thank you for calling X, this is <Name>"
         for pat, desc in [
             (r"\b(?i:my name is)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z'-]+){0,3})", "self-introduction ('My name is ...')"),
-            (r"\b(?i:this is)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z'-]+){0,2})\s+(?i:calling|speaking|here|with|from)\b", "self-introduction ('This is ... calling/speaking')"),
+            (r"\b(?i:this is)\s+(?:((?i:dr\.?|doctor|officer|detective|deputy|sergeant|sgt\.?|lieutenant|lt\.?|judge|commissioner|attorney))\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z'-]+){0,2})(?:\s+(?i:calling|speaking|here|with|from)\b|[.,!?]|$)", "self-introduction ('This is ...')"),
             (r"\b(?i:(?:good (?:morning|afternoon|evening)[,.]?\s+(?:your honor[,.]?\s+)?)?)([A-Z][a-z]+(?:\s+[A-Z][a-z'-]+){1,2})[,]?\s+(?i:counsel for|attorney for|representing|pro per|pro se|in pro per|on behalf of|with ms\.|with mr\.)", "appearance introduction"),
-            (r"\b(?i:i am|i'm)\s+(?:((?i:dr\.?|doctor|officer|detective|deputy|sergeant|judge|commissioner))\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z'-]+){1,2})\b", "self-introduction ('I am ...')"),
+            (r"\b(?i:i am|i'm)\s+(?:((?i:dr\.?|doctor|officer|detective|deputy|sergeant|sgt\.?|lieutenant|lt\.?|judge|commissioner))\s+)?([A-Z][a-z]{2,18}(?:\s+[A-Z][a-z'-]{2,18}){0,2})\b", "self-introduction ('I am / I'm ...')"),
         ]:
             m = re.search(pat, text)
             if m:
@@ -562,74 +768,97 @@ def identify_speakers(
                 f"{tid} ({t.get('start')}s): court reporter licensure statement",
             ))
 
+        # Pattern 5: Everyday / legal / police / medical / counseling / customer-service contextual roles
+        for role_pat, role_val, title_val, role_score, role_desc in _CONTEXTUAL_ROLE_PATTERNS:
+            if role_pat.search(text):
+                votes[cid].append((
+                    role_score,
+                    "role_heuristic",
+                    {"role": role_val, "title": title_val},
+                    f"{tid} ({t.get('start')}s): {role_desc}",
+                ))
+
         # Track speakers who address "Your Honor" (cannot be the Judge in that turn!)
         if re.search(r"\byour honor\b", low):
             says_your_honor_turns[cid].append(tid)
 
-        # --- B. Direct-address -> Next-turn response pairing ---
-        if idx + 1 < len(turns):
-            nxt = turns[idx + 1]
-            nxt_cid = str(nxt.get("cluster_id") or "UNASSIGNED")
-            nxt_tid = str(nxt.get("turn_id") or f"T{idx + 2:04d}")
-            gap = float(nxt.get("start", 0.0)) - float(t.get("end", 0.0))
-            if nxt_cid != cid and nxt_cid != "UNASSIGNED" and -1.0 <= gap <= 12.0:
-                # Honorific + Surname direct address: "Ms. Borges, any objection?" / "Mr. Miller, if you'd like..."
-                addr_matches = list(
-                    re.finditer(
-                        r"\b((?i:mr\.?|ms\.?|mrs\.?|miss|dr\.?|doctor|officer|detective|deputy|sergeant|judge))\s+([A-Z][a-z'-]{2,})\b",
-                        text,
-                    )
+        # --- B. Direct-address -> First distinct-cluster reply pairing (lookahead 1..4 turns) ---
+        nxt = None
+        nxt_cid = "UNASSIGNED"
+        nxt_tid = ""
+        gap = 999.0
+        for look_idx in range(idx + 1, min(len(turns), idx + 5)):
+            cand_turn = turns[look_idx]
+            cand_cid = str(cand_turn.get("cluster_id") or "UNASSIGNED")
+            if cand_cid != cid and cand_cid != "UNASSIGNED":
+                cand_gap = float(cand_turn.get("start", 0.0)) - float(t.get("end", 0.0))
+                if -1.0 <= cand_gap <= 20.0:
+                    nxt = cand_turn
+                    nxt_cid = cand_cid
+                    nxt_tid = str(cand_turn.get("turn_id") or f"T{look_idx + 1:04d}")
+                    gap = cand_gap
+                break
+
+        if nxt is not None and nxt_cid != cid and nxt_cid != "UNASSIGNED":
+            # Honorific + Surname direct address: "Ms. Borges, any objection?" / "Mr. Miller, if you'd like..."
+            addr_matches = list(
+                re.finditer(
+                    r"\b((?i:mr\.?|ms\.?|mrs\.?|miss|dr\.?|doctor|officer|detective|deputy|sergeant|judge))\s+([A-Z][a-z'-]{2,})\b",
+                    text,
                 )
-                # Use the last direct address in the turn if it's near a question/prompt
-                if addr_matches and (
-                    text.endswith("?")
-                    or re.search(r"\b(any objection|your appearance|go ahead|do you agree|any questions|your turn|please state|tell me|would you)\b", low)
-                    or len(text.split()) <= 18
-                ):
-                    am = addr_matches[-1]
-                    hon = HONORIFICS.get(am.group(1).lower().rstrip("."), am.group(1).upper())
-                    sur = am.group(2)
-                    if sur.lower() not in NON_NAME_WORDS:
-                        votes[nxt_cid].append((
-                            6.5,
-                            "direct_address",
-                            {"name": sur, "honorific": hon},
-                            f"{tid} addressed '{hon} {sur}' -> {nxt_tid} ({nxt.get('start')}s) replied after {gap:.1f}s",
-                        ))
-
-                # Greeting direct address by first name: "Hello, Teruko."
-                greet = re.search(r"\b(?i:hello|hi|hey),?\s+([A-Z][a-z'-]{2,})\b", text)
-                if greet and greet.group(1).lower() not in NON_NAME_WORDS:
-                    fname = greet.group(1)
+            )
+            if addr_matches and (
+                text.endswith("?")
+                or re.search(r"\b(any objection|your appearance|go ahead|do you agree|any questions|your turn|please state|tell me|would you)\b", low)
+                or len(text.split()) <= 18
+            ):
+                am = addr_matches[-1]
+                hon = HONORIFICS.get(am.group(1).lower().rstrip("."), am.group(1).upper())
+                sur = am.group(2)
+                if sur.lower() not in NON_NAME_WORDS:
                     votes[nxt_cid].append((
-                        5.5,
+                        6.5,
                         "direct_address",
-                        {"name": fname},
-                        f"{tid} greeted '{fname}' -> {nxt_tid} replied after {gap:.1f}s",
+                        {"name": sur, "honorific": hon},
+                        f"{tid} addressed '{hon} {sur}' -> {nxt_tid} ({nxt.get('start')}s) replied after {gap:.1f}s",
                     ))
 
-                # Role direct address: "Father, any objection?" / "Mother, your full name." / "Counsel, ..."
-                role_addr = re.search(
-                    r"\b(father|mother|counsel|petitioner|respondent|witness|doctor|officer)\b[,.]?\s+(?:any |if you|do you|what |how |your |go ahead|please )",
-                    low,
-                )
-                if role_addr:
-                    rword = role_addr.group(1).capitalize()
-                    votes[nxt_cid].append((
-                        5.0,
-                        "direct_address",
-                        {"role": rword, "title": rword},
-                        f"{tid} addressed '{rword}' -> {nxt_tid} replied after {gap:.1f}s",
-                    ))
+            # Greeting / direct address by first name: "Hello, hey, Isaac, how are you?" / "Thanks, Sarah" / "Brandon, did you..."
+            greet = re.search(
+                r"\b(?i:(?:hello|hi|hey)(?:,?\s+(?:hey|hi|there))?|thanks|thank you|listen|okay|ok),?\s+([A-Z][a-z'-]{2,18})\b",
+                text,
+            )
+            if greet and greet.group(1).lower() not in NON_NAME_WORDS:
+                fname = greet.group(1)
+                votes[nxt_cid].append((
+                    6.0,
+                    "direct_address",
+                    {"name": fname},
+                    f"{tid} addressed '{fname}' -> {nxt_tid} replied after {gap:.1f}s",
+                ))
 
-                # If current turn says "Your Honor", next speaker replying quickly is likely THE COURT
-                if re.search(r"\byour honor\b", low) and not re.search(r"\byour honor\b", str(nxt.get("text", "")).lower()):
-                    votes[nxt_cid].append((
-                        3.0,
-                        "direct_address",
-                        {"role": "THE COURT", "title": "Judge"},
-                        f"{tid} addressed 'Your Honor' -> {nxt_tid} responded",
-                    ))
+            # Role direct address: "Father, any objection?" / "Mother, your full name." / "Counsel, ..."
+            role_addr = re.search(
+                r"\b(father|mother|dad|mom|counsel|petitioner|respondent|witness|doctor|officer|sergeant|detective)\b[,.]?\s+(?:any |if you|do you|what |how |your |go ahead|please |can you|could you)",
+                low,
+            )
+            if role_addr:
+                rword = role_addr.group(1).capitalize()
+                votes[nxt_cid].append((
+                    5.0,
+                    "direct_address",
+                    {"role": rword, "title": rword},
+                    f"{tid} addressed '{rword}' -> {nxt_tid} replied after {gap:.1f}s",
+                ))
+
+            # If current turn says "Your Honor", next speaker replying quickly is likely THE COURT
+            if re.search(r"\byour honor\b", low) and not re.search(r"\byour honor\b", str(nxt.get("text", "")).lower()):
+                votes[nxt_cid].append((
+                    3.0,
+                    "direct_address",
+                    {"role": "THE COURT", "title": "Judge"},
+                    f"{tid} addressed 'Your Honor' -> {nxt_tid} responded",
+                ))
 
     # Build final SpeakerIdentity per cluster
     ordered_clusters = sorted(
@@ -768,6 +997,49 @@ def identify_speakers(
             evidence=evidence_lines,
             sample_quotes=st["samples"],
         ).to_dict()
+
+    # Optional contextual LLM inference pass via Roshi Model Manager for any still-unidentified/low-confidence clusters
+    if use_local_llm:
+        unresolved = [
+            cid
+            for cid, info in identities.items()
+            if cid != "UNASSIGNED" and info.get("confidence") in ("unidentified", "low")
+        ]
+        if unresolved:
+            llm_inferred = _infer_speakers_via_local_llm(
+                turns,
+                unresolved,
+                known_identities=identities,
+                roster_entries=roster_entries,
+                recording_context=recording_context,
+            )
+            for idx_u, cid in enumerate(unresolved, start=1):
+                guess = llm_inferred.get(cid)
+                if not isinstance(guess, dict):
+                    continue
+                g_name = _clean_person_name(str(guess.get("name") or "")) if guess.get("name") else None
+                g_title = str(guess.get("title") or "").strip() or None
+                g_role = str(guess.get("role") or "").strip() or None
+                if not (g_name or g_title or g_role):
+                    continue
+                info = identities[cid]
+                info["name"] = info.get("name") or g_name
+                info["title"] = info.get("title") or g_title
+                info["role"] = info.get("role") or g_role
+                info["source"] = "context_llm"
+                info["confidence"] = "medium"
+                ev_txt = str(guess.get("evidence") or "inferred from conversational context via local LLM").strip()
+                info["evidence"] = list(info.get("evidence") or []) + [f"Local LLM context inference: {ev_txt}"]
+                info["court_label"] = format_court_label(
+                    cluster_id=cid,
+                    name=info.get("name"),
+                    title=info.get("title"),
+                    role=info.get("role"),
+                    honorific=info.get("honorific"),
+                    affiliation=info.get("affiliation"),
+                    label_style=label_style,
+                    fallback_index=idx_u,
+                )
 
     return identities
 
