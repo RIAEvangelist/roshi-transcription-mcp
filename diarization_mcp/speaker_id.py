@@ -85,6 +85,8 @@ NON_NAME_WORDS = {
     "retired", "superior", "temporary", "assigned", "pro", "per", "se", "not", "just",
     "going", "trying", "asking", "saying", "sorry", "hi", "hello", "hey", "everyone",
     "really", "actually", "literally", "fine", "great", "sure", "maybe", "doing", "ready",
+    "yeah", "yep", "yup", "nope", "nah", "uh", "um", "man", "dude", "bro", "guys", "folks",
+    "honestly", "seriously", "probably", "definitely", "absolutely", "exactly", "anyway",
     "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
     "january", "february", "march", "april", "june", "july", "august", "september",
     "october", "november", "december",
