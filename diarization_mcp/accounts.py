@@ -15,6 +15,7 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import os
+import time
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -579,6 +580,21 @@ class AccountStore:
                         f"model_manager:{rec['alias']}",
                         str(rec["alias"]),
                     )
+
+        # 4b) Shared Roshi Environment PKCE OAuth vault (~/.roshi-environment-mcp/hf_auth.json)
+        env_hf_path = Path.home() / ".roshi-environment-mcp" / "hf_auth.json"
+        if env_hf_path.exists():
+            try:
+                rec = json.loads(env_hf_path.read_text(encoding="utf-8"))
+                if isinstance(rec, dict):
+                    exp = rec.get("expires_at")
+                    expired = bool(exp and time.time() >= float(exp))
+                    tok = str(rec.get("access_token") or "").strip()
+                    if tok and not expired:
+                        uname = (rec.get("user") or {}).get("preferred_username") or "oauth"
+                        return tok, f"roshi_env_oauth:{uname}", str(uname)
+            except Exception:
+                pass
 
         # 5) Safe key-value fallback from ~/.env
         dotenv_vals = _parse_dotenv_file(self.dotenv_path)

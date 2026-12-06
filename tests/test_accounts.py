@@ -504,7 +504,7 @@ class TestAuthJsonAndVersionConsistency(unittest.TestCase):
         self.assertEqual(hf["delivery"], "env")
         self.assertEqual(hf["env"], {"HF_TOKEN": "{key}"})
         self.assertTrue(hf.get("setupInstructions"))
-        self.assertEqual(hf["setupUrl"], "https://huggingface.co/settings/tokens")
+        self.assertEqual(hf["setupUrl"], "https://roshi.env.local/setup/hf")
 
     def test_version_0_2_0_across_manifests(self) -> None:
         self.assertEqual(diarization_mcp.__version__, "0.2.0")
