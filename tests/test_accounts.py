@@ -509,10 +509,11 @@ class TestAuthJsonAndVersionConsistency(unittest.TestCase):
         self.assertTrue(hf.get("setupInstructions"))
         self.assertEqual(hf["setupUrl"], "https://roshi.env.local/setup/hf")
 
-    def test_version_0_2_0_across_manifests(self) -> None:
-        self.assertEqual(diarization_mcp.__version__, "0.2.0")
+    def test_version_consistency_across_manifests(self) -> None:
+        self.assertEqual(diarization_mcp.__version__, "0.3.0")
+        ver = diarization_mcp.__version__
         pyproject_txt = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn('version = "0.2.0"', pyproject_txt)
+        self.assertIn(f'version = "{ver}"', pyproject_txt)
 
         for rel in (
             "plugin.json",
@@ -521,14 +522,14 @@ class TestAuthJsonAndVersionConsistency(unittest.TestCase):
             ".codex-plugin/plugin.json",
         ):
             payload = json.loads((REPO_ROOT / rel).read_text(encoding="utf-8"))
-            self.assertEqual(payload["version"], "0.2.0", f"Version mismatch in {rel}")
+            self.assertEqual(payload["version"], ver, f"Version mismatch in {rel}")
 
         server_data = json.loads((REPO_ROOT / "server.json").read_text(encoding="utf-8"))
-        self.assertEqual(server_data["packages"][0]["version"], "0.2.0")
+        self.assertEqual(server_data["packages"][0]["version"], ver)
 
         mkt_data = json.loads((REPO_ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
-        self.assertEqual(mkt_data["metadata"]["version"], "0.2.0")
-        self.assertEqual(mkt_data["plugins"][0]["version"], "0.2.0")
+        self.assertEqual(mkt_data["metadata"]["version"], ver)
+        self.assertEqual(mkt_data["plugins"][0]["version"], ver)
 
 
 if __name__ == "__main__":

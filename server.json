@@ -3,7 +3,7 @@
   "name": "io.github.RIAEvangelist/roshi-transcription-mcp",
   "title": "Roshi's Transcription MCP",
   "description": "Local GPU diarization, speaker name/title ID, audio clips & court-reporter transcripts.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "websiteUrl": "https://riaevangelist.github.io/roshi-transcription-mcp/",
   "repository": {
     "url": "https://github.com/RIAEvangelist/roshi-transcription-mcp",
@@ -13,7 +13,7 @@
     {
       "registryType": "pypi",
       "identifier": "roshi-transcription-mcp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "transport": {
         "type": "stdio"
       }
