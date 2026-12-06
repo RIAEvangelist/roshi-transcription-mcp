@@ -380,6 +380,12 @@ def sync_server_manager(
     return register_with_server_manager(**kwargs)
 
 
+def _render_install_widget() -> str:
+    from .desktop_app import APP_NAME, render_app_install_widget
+
+    return render_app_install_widget(APP_NAME, CANONICAL_URL)
+
+
 def render_dashboard_html() -> str:
     """Render the crisp midnight-navy / gold / cyan Sanctuary Status & Hosting Dashboard."""
     title_esc = _html.escape(SERVICE_NAME)
@@ -395,6 +401,9 @@ def render_dashboard_html() -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title_esc} — Sanctuary Status &amp; Hosting</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <meta name="theme-color" content="#08101c">
   <style>
     :root {{
       --bg: #08101c;
@@ -835,6 +844,7 @@ def render_dashboard_html() -> str:
     }}
     refreshState();
   </script>
+""" + _render_install_widget() + """
 </body>
 </html>
 """
@@ -1040,6 +1050,52 @@ class HostingManager:
                     self._send_bytes(200, "text/html; charset=utf-8", html_bytes)
                     return
 
+                if path == "/manifest.webmanifest":
+                    cfg = mgr.load_config()
+                    loopback = is_loopback_request(self.client_address[0], self.headers)
+                    if not loopback and cfg["mode"] != "intranet":
+                        self._send_json(
+                            {"status": "error", "error": "Service is in local_only mode."},
+                            status=403,
+                        )
+                        return
+                    from .desktop_app import build_manifest_json
+
+                    manifest_bytes = json.dumps(build_manifest_json(), indent=2, ensure_ascii=False).encode("utf-8")
+                    self._send_bytes(200, "application/manifest+json; charset=utf-8", manifest_bytes)
+                    return
+
+                if path == "/sw.js":
+                    cfg = mgr.load_config()
+                    loopback = is_loopback_request(self.client_address[0], self.headers)
+                    if not loopback and cfg["mode"] != "intranet":
+                        self._send_json(
+                            {"status": "error", "error": "Service is in local_only mode."},
+                            status=403,
+                        )
+                        return
+                    from .desktop_app import SERVICE_WORKER_JS
+
+                    self._send_bytes(
+                        200,
+                        "application/javascript; charset=utf-8",
+                        SERVICE_WORKER_JS.encode("utf-8"),
+                        extra_headers={"Service-Worker-Allowed": "/"},
+                    )
+                    return
+
+                if path == "/api/v1/app/status":
+                    allowed, _ = self._check_access()
+                    if not allowed:
+                        return
+                    from .desktop_app import find_installed_pwa_or_app, get_desktop_session_info
+
+                    info = find_installed_pwa_or_app(state_dir=mgr.state_dir)
+                    info["status"] = "ok"
+                    info["desktop_session"] = get_desktop_session_info()
+                    self._send_json(info, status=200)
+                    return
+
                 if path.startswith("/assets/"):
                     fname = path[len("/assets/"):]
                     if "/" in fname or "\\" in fname or fname not in ALLOWED_ASSETS:
@@ -1065,6 +1121,49 @@ class HostingManager:
             def do_POST(self) -> None:
                 parsed = urllib.parse.urlparse(self.path)
                 path = parsed.path
+
+                if path in ("/api/v1/app/install", "/api/v1/app/dismiss-install", "/api/v1/app/open"):
+                    if not is_loopback_request(self.client_address[0], self.headers):
+                        self._send_json(
+                            {"status": "error", "error": f"{path} is strictly restricted to loopback requests."},
+                            status=403,
+                        )
+                        return
+                    try:
+                        body = self._read_json()
+                    except Exception as exc:
+                        self._send_json({"status": "error", "error": f"Invalid JSON payload: {exc}"}, status=400)
+                        return
+                    from . import desktop_app as dapp
+
+                    cfg = mgr.load_config()
+                    active_port = mgr.bound_port or cfg["port"]
+
+                    if path == "/api/v1/app/dismiss-install":
+                        self._send_json(dapp.dismiss_app_install(state_dir=mgr.state_dir), status=200)
+                        return
+
+                    if path == "/api/v1/app/install":
+                        create_desk = bool(body.get("create_desktop_shortcut", True))
+                        res = dapp.install_local_desktop_app(
+                            port=active_port,
+                            logo_path=ASSETS_DIR / "logo.png",
+                            state_dir=mgr.state_dir,
+                            create_desktop_shortcut=create_desk,
+                        )
+                        self._send_json(res, status=200 if res.get("status") == "ok" else 400)
+                        return
+
+                    if path == "/api/v1/app/open":
+                        res = dapp.open_dashboard_window(
+                            port=active_port,
+                            state_dir=mgr.state_dir,
+                            start_server_fn=lambda: mgr.hosting_status(),
+                            allow_delegate=False,
+                        )
+                        self._send_json(res, status=200)
+                        return
+
                 if path != "/api/v1/hosting":
                     self._send_json({"status": "error", "error": "Not found."}, status=404)
                     return

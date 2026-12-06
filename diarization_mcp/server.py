@@ -906,6 +906,32 @@ def manage_hosting(
     return manage_hosting_action(action=action, require_auth=require_auth)
 
 
+@mcp.tool(
+    title="Open Roshi's Transcription Local Desktop App Dashboard",
+    description=(
+        "Start the built-in Sanctuary Status & Hosting Dashboard (`https://roshi.transcription.local/`) "
+        "if needed and open it on the user's desktop as a standalone chromeless native app window. "
+        "Prefers launching the installed local PWA or Roshi Desktop App shortcut if already installed."
+    ),
+    annotations=ToolAnnotations(
+        title="Open Roshi's Transcription Local Desktop App Dashboard",
+        read_only_hint=False,
+        destructive_hint=False,
+        idempotent_hint=True,
+        open_world_hint=False,
+    ),
+)
+def open_dashboard(port: int | None = None) -> dict[str, Any]:
+    """Open Roshi's Transcription Sanctuary Dashboard as a native chromeless desktop app window.
+
+    Args:
+        port: Optional internal port override (defaults to configured port 8791).
+    """
+    from .desktop_app import open_dashboard_window
+
+    return open_dashboard_window(port=port)
+
+
 # Roshi / TWiN ecosystem auto-registration (non-blocking; no-op if roshi-server-manager-mcp not installed)
 def _register_roshi_ecosystem() -> None:
     try:

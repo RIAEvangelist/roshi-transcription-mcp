@@ -168,7 +168,10 @@ class TestAccountStoreAndResolution(unittest.TestCase):
             )
 
             # Tier 5: ~/.env fallback when nothing else exists
-            with mock.patch.dict(os.environ, _clean_env_patch(), clear=True):
+            with (
+                mock.patch.dict(os.environ, _clean_env_patch(), clear=True),
+                mock.patch.object(Path, "home", return_value=root),
+            ):
                 tok, src, alias = store.resolve_hf_token_details()
                 self.assertEqual(tok, tok_dotenv)
                 self.assertEqual(src, "dotenv:HF_TOKEN")
