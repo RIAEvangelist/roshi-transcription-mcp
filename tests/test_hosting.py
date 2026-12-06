@@ -329,3 +329,151 @@ def test_serve_mcp_http_uses_streamable_http(tmp_path: Path) -> None:
         )
         assert mock_reg.called
         assert hosting.load_hosting_config(tmp_path)["bearer_token"].startswith("rsh_")
+
+
+def test_accounts_dashboard_endpoints_and_loopback_guards(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_home = tmp_path / "home"
+    fake_home.mkdir()
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
+    for k in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_TOKEN", "ROSHI_ACCOUNT", "AGY_ACCOUNT"):
+        monkeypatch.delenv(k, raising=False)
+
+    state_dir = tmp_path / "state"
+    mgr = hosting.HostingManager(state_dir=state_dir, status_provider=_fake_summary)
+
+    with (
+        patch.object(hosting, "register_async"),
+        patch.object(hosting, "detect_lan_ipv4_addresses", return_value=["192.168.1.75"]),
+    ):
+        mgr.start_server(port=0, background=True, sync_sm=False)
+        try:
+            port = mgr.bound_port
+            assert port and port > 0
+
+            # Dashboard HTML includes Accounts card + canonical OAuth URL, no raw loopback URLs
+            code, body, _ = _http_call(port, "/")
+            html = body.decode("utf-8")
+            assert code == 200
+            assert "Connected Accounts (Hugging Face)" in html
+            assert "https://roshi.env.local/setup/hf" in html
+            assert "+ Add Account" in html
+            assert "http://127.0.0.1:8791" not in html
+            assert "http://127.0.0.1:8795" not in html
+
+            # Initial GET /api/v1/accounts
+            code, body, _ = _http_call(port, "/api/v1/accounts")
+            assert code == 200
+            acct_data = json.loads(body)
+            assert acct_data["status"] == "ok"
+            assert acct_data["account_count"] == 0
+            assert acct_data["setup_url"] == "https://roshi.env.local/setup/hf"
+
+            # Add named HF account on loopback; verify raw token never leaks
+            secret_tok = "hf_super_secret_transcription_token_9876"
+            code, body, _ = _http_call(
+                port,
+                "/api/v1/accounts/add",
+                method="POST",
+                payload={
+                    "alias": "court-work",
+                    "username": "roshi-court",
+                    "labels": ["court", "work"],
+                    "token": secret_tok,
+                    "make_default": True,
+                },
+            )
+            assert code == 200
+            raw_resp = body.decode("utf-8")
+            assert secret_tok not in raw_resp
+            add_data = json.loads(raw_resp)
+            assert add_data["account"]["alias"] == "court-work"
+            assert add_data["account"]["is_default"] is True
+            assert add_data["account"]["token_preview"].startswith("hf_...")
+            assert add_data["accounts_status"]["account_count"] == 1
+            assert add_data["accounts_status"]["hf_token_configured"] is True
+
+            # Add second account & test set_default, add_label, remove_label, remove
+            code, body, _ = _http_call(
+                port,
+                "/api/v1/accounts/add",
+                method="POST",
+                payload={
+                    "alias": "personal",
+                    "token": "hf_personal_token_54321",
+                    "make_default": False,
+                },
+            )
+            assert code == 200
+            assert "hf_personal_token_54321" not in body.decode("utf-8")
+
+            code, body, _ = _http_call(
+                port,
+                "/api/v1/accounts/action",
+                method="POST",
+                payload={"action": "set_default", "account": "personal"},
+            )
+            assert code == 200
+            assert json.loads(body)["accounts_status"]["default_account"] == "personal"
+
+            code, body, _ = _http_call(
+                port,
+                "/api/v1/accounts/action",
+                method="POST",
+                payload={"action": "add_label", "account": "personal", "label": "home"},
+            )
+            assert code == 200
+            assert "home" in json.loads(body)["result"]["labels"]
+
+            code, body, _ = _http_call(
+                port,
+                "/api/v1/accounts/action",
+                method="POST",
+                payload={"action": "remove_label", "account": "personal", "label": "home"},
+            )
+            assert code == 200
+            assert "home" not in json.loads(body)["result"]["labels"]
+
+            code, body, _ = _http_call(
+                port,
+                "/api/v1/accounts/action",
+                method="POST",
+                payload={"action": "remove", "account": "personal"},
+            )
+            assert code == 200
+            assert json.loads(body)["accounts_status"]["account_count"] == 1
+
+            # OAuth launcher endpoint returns canonical setup_url cleanly on loopback
+            with patch.object(hosting, "ENV_LOCAL_DAEMON_PORT", 1):
+                code, body, _ = _http_call(port, "/api/v1/accounts/oauth", method="POST", payload={})
+                assert code == 200
+                oauth_res = json.loads(body)
+                assert oauth_res["status"] == "ok"
+                assert oauth_res["setup_url"] == "https://roshi.env.local/setup/hf"
+
+            # Enable Intranet and confirm non-loopback requests CANNOT mutate accounts or launch OAuth (403)
+            en_code, _, _ = _http_call(
+                port,
+                "/api/v1/hosting",
+                method="POST",
+                payload={"action": "enable_intranet", "require_auth": True},
+            )
+            assert en_code == 200
+            assert mgr.wait_for_rebind(timeout=3.0)
+            lan_tok = mgr.load_config()["bearer_token"]
+            lan_hdrs = {"X-Forwarded-For": "192.168.1.99", "Authorization": f"Bearer {lan_tok}"}
+
+            # Read-only safe GET /api/v1/accounts allowed on LAN with valid Bearer token (no raw secret!)
+            code, body, _ = _http_call(port, "/api/v1/accounts", headers=lan_hdrs)
+            assert code == 200
+            assert secret_tok not in body.decode("utf-8")
+
+            # Write/OAuth account endpoints strictly forbidden (403) from LAN even with valid Bearer token
+            for ep, pl in (
+                ("/api/v1/accounts/oauth", {}),
+                ("/api/v1/accounts/add", {"alias": "evil", "token": "hf_bad_token_12345"}),
+                ("/api/v1/accounts/action", {"action": "remove", "account": "court-work"}),
+            ):
+                code, _, _ = _http_call(port, ep, method="POST", payload=pl, headers=lan_hdrs)
+                assert code == 403, f"Expected 403 for LAN POST {ep}, got {code}"
+        finally:
+            mgr.stop_server()

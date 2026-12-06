@@ -42,12 +42,20 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import __version__
-from .accounts import get_state_dir as _accounts_state_dir
+from .accounts import (
+    AccountNotFoundError,
+    AccountStore,
+    get_state_dir as _accounts_state_dir,
+    mask_secret as _mask_hf_secret,
+)
 from .roshi_ecosystem import (
     SERVER_MANAGER_URL,
     register_async,
     register_with_server_manager,
 )
+
+ENV_SETUP_HF_URL = "https://roshi.env.local/setup/hf"
+ENV_LOCAL_DAEMON_PORT = 8795
 
 SERVICE_ID = "roshi-transcription-mcp"
 SERVICE_NAME = "Roshi's Transcription MCP"
@@ -559,6 +567,50 @@ def render_dashboard_html() -> str:
       0%, 42%, 100% {{ transform: scale(1); filter: drop-shadow(0 0 0 rgba(212,168,83,0)); }}
       48% {{ transform: scale(1.05, 0.96); filter: drop-shadow(0 0 8px rgba(56,189,248,0.55)); }}
     }}
+
+    /* Connected Accounts Manager */
+    .acct-list {{ display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }}
+    .acct-row {{
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 12px 14px;
+    }}
+    .acct-row.is-default {{ border-color: rgba(212,168,83,0.48); }}
+    .acct-meta {{ display: flex; flex-direction: column; gap: 4px; }}
+    .acct-title {{ font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+    .chip {{
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 600; border: 1px solid rgba(56,189,248,0.32);
+      background: rgba(56,189,248,0.12); color: #bae6fd;
+    }}
+    .chip.gold {{
+      border-color: rgba(212,168,83,0.45); background: rgba(212,168,83,0.16); color: var(--gold-bright);
+    }}
+    .chip.green {{
+      border-color: rgba(52,211,153,0.45); background: rgba(16,185,129,0.15); color: #a7f3d0;
+    }}
+    .acct-banner {{
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.28);
+      border-radius: 12px; padding: 12px 14px; margin-top: 10px;
+    }}
+    .modal-backdrop {{
+      position: fixed; inset: 0; background: rgba(4,9,18,0.78); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 900; padding: 18px;
+    }}
+    .modal-backdrop.open {{ display: flex; }}
+    .modal-card {{
+      width: 100%; max-width: 500px; background: #0d182b; border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 22px; box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+    }}
+    .field {{ display: flex; flex-direction: column; gap: 5px; margin-top: 12px; }}
+    .field label {{ font-size: 0.80rem; font-weight: 600; color: var(--muted); }}
+    .field input[type="text"], .field input[type="password"] {{
+      padding: 9px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14);
+      background: #060d18; color: #fff; font-size: 0.90rem;
+    }}
+    .field input:focus {{ outline: none; border-color: var(--cyan); }}
+    .checkbox-row {{ display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.86rem; color: var(--text); }}
   </style>
 </head>
 <body>
@@ -629,6 +681,62 @@ def render_dashboard_html() -> str:
           <button type="button" class="sm" onclick="copyText(document.getElementById('revealed-token').textContent)">Copy</button>
         </div>
         <p class="muted" style="margin-top:10px;">Bearer authentication is enforced on all non-loopback requests whenever Intranet mode is enabled. Token reveal is strictly restricted to loopback.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;" id="accounts-card">
+      <h2>
+        <span>Connected Accounts (Hugging Face)</span>
+        <span class="row" style="gap:8px;">
+          <button type="button" class="primary sm" onclick="launchHfOAuth()">Sign in with Hugging Face</button>
+          <button type="button" class="cyan sm" onclick="openAddAccountModal()">+ Add Account</button>
+        </span>
+      </h2>
+      <p class="muted">
+        Authenticate once via <strong>Roshi PKCE OAuth</strong> (<a class="mono" href="https://roshi.env.local/setup/hf" target="_blank" rel="noopener">https://roshi.env.local/setup/hf</a>) or save multiple named Hugging Face Read tokens locally for gated PyAnnote, NeMo &amp; Whisper checkpoints. Raw tokens stay strictly on disk and are never exposed to AI models or LAN clients.
+      </p>
+      <div id="acct-active-banner" class="acct-banner">
+        <div>
+          <div style="font-weight:700; color:#fff;" id="acct-active-title">Checking active Hugging Face credentials…</div>
+          <div class="muted" id="acct-active-sub">Shared across Antigravity, Codex, Hermes, Claude Code, VS Code &amp; CLI</div>
+        </div>
+        <span id="acct-active-chip" class="chip">Loading</span>
+      </div>
+      <div id="acct-list" class="acct-list"></div>
+      <div id="acct-toast" class="toast"></div>
+    </div>
+
+    <div id="add-account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-acct-heading">
+      <div class="modal-card">
+        <h2 id="add-acct-heading" style="margin-bottom:6px;">
+          <span>+ Add Hugging Face Account</span>
+          <button type="button" class="sm" onclick="closeAddAccountModal()">Close</button>
+        </h2>
+        <p class="muted">Store a named Hugging Face Read token in <code>~/.roshi-transcription-mcp/accounts.json</code> (loopback-only write; raw tokens are never echoed back).</p>
+        <div class="field">
+          <label for="acct-alias">Account Alias (e.g. personal, work, court)</label>
+          <input id="acct-alias" type="text" placeholder="personal" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="acct-username">Hugging Face Username (optional)</label>
+          <input id="acct-username" type="text" placeholder="your-hf-handle" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="acct-labels">Lookup Labels (optional, comma-separated)</label>
+          <input id="acct-labels" type="text" placeholder="work, gated-models" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="acct-token">Hugging Face Read Token (<code>hf_...</code>)</label>
+          <input id="acct-token" type="password" placeholder="hf_..." autocomplete="off">
+        </div>
+        <label class="checkbox-row">
+          <input id="acct-default" type="checkbox" checked>
+          <span>Set as default Hugging Face account</span>
+        </label>
+        <div class="row" style="margin-top:16px; justify-content:flex-end;">
+          <button type="button" class="sm" onclick="closeAddAccountModal()">Cancel</button>
+          <button type="button" class="primary" onclick="submitAddAccount()">Save Account</button>
+        </div>
       </div>
     </div>
 
@@ -842,7 +950,220 @@ def render_dashboard_html() -> str:
         setLoading(false);
       }}
     }}
+    function showAcctToast(msg, isErr) {{
+      const el = document.getElementById('acct-toast');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.className = 'toast' + (isErr ? ' err' : '');
+    }}
+    function openAddAccountModal() {{
+      document.getElementById('acct-alias').value = '';
+      document.getElementById('acct-username').value = '';
+      document.getElementById('acct-labels').value = '';
+      document.getElementById('acct-token').value = '';
+      document.getElementById('acct-default').checked = true;
+      document.getElementById('add-account-modal').classList.add('open');
+      setTimeout(() => document.getElementById('acct-alias').focus(), 40);
+    }}
+    function closeAddAccountModal() {{
+      document.getElementById('add-account-modal').classList.remove('open');
+    }}
+    function renderAccounts(data) {{
+      const titleEl = document.getElementById('acct-active-title');
+      const subEl = document.getElementById('acct-active-sub');
+      const chipEl = document.getElementById('acct-active-chip');
+      const listEl = document.getElementById('acct-list');
+      if (!titleEl || !listEl) return;
+
+      const oauth = data.shared_oauth || {{}};
+      if (data.hf_token_configured) {{
+        const src = data.active_source || 'configured';
+        const preview = data.active_token_preview ? (' · ' + data.active_token_preview) : '';
+        titleEl.textContent = 'Active Hugging Face Access Ready' + preview;
+        subEl.textContent = 'Resolved from ' + src + (oauth.connected ? (' · Shared Roshi OAuth: @' + (oauth.username || 'signed-in')) : '');
+        chipEl.className = 'chip green';
+        chipEl.textContent = 'CONNECTED';
+      }} else {{
+        titleEl.textContent = 'No Hugging Face credentials configured yet';
+        subEl.textContent = 'Click "Sign in with Hugging Face" (PKCE OAuth) or "+ Add Account" to unlock gated PyAnnote / NeMo checkpoints.';
+        chipEl.className = 'chip';
+        chipEl.textContent = 'OPTIONAL';
+      }}
+
+      listEl.innerHTML = '';
+      const accts = Array.isArray(data.accounts) ? data.accounts : [];
+      if (!accts.length) {{
+        const empty = document.createElement('div');
+        empty.className = 'muted';
+        empty.style.padding = '6px 2px';
+        empty.textContent = oauth.connected
+          ? 'Using shared Roshi PKCE OAuth session (@' + (oauth.username || 'user') + '). Add named token profiles above if you need separate work/personal HF accounts.'
+          : 'No named token profiles saved yet.';
+        listEl.appendChild(empty);
+        return;
+      }}
+
+      accts.forEach((a) => {{
+        const row = document.createElement('div');
+        row.className = 'acct-row' + (a.is_default ? ' is-default' : '');
+
+        const meta = document.createElement('div');
+        meta.className = 'acct-meta';
+
+        const top = document.createElement('div');
+        top.className = 'acct-title';
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = a.alias || 'default';
+        top.appendChild(nameSpan);
+        if (a.username) {{
+          const uSpan = document.createElement('span');
+          uSpan.className = 'muted mono';
+          uSpan.textContent = '@' + a.username;
+          top.appendChild(uSpan);
+        }}
+        if (a.is_default) {{
+          const defChip = document.createElement('span');
+          defChip.className = 'chip gold';
+          defChip.textContent = 'DEFAULT';
+          top.appendChild(defChip);
+        }}
+        (a.labels || []).forEach((lbl) => {{
+          const lc = document.createElement('span');
+          lc.className = 'chip';
+          lc.textContent = lbl;
+          top.appendChild(lc);
+        }});
+        meta.appendChild(top);
+
+        const detail = document.createElement('div');
+        detail.className = 'muted mono';
+        detail.style.fontSize = '0.78rem';
+        detail.textContent = 'Token: ' + (a.token_preview || 'configured') + (a.added_at ? (' · added ' + a.added_at) : '');
+        meta.appendChild(detail);
+
+        const actions = document.createElement('div');
+        actions.className = 'row';
+        actions.style.gap = '6px';
+        if (!a.is_default) {{
+          const bDef = document.createElement('button');
+          bDef.type = 'button'; bDef.className = 'sm cyan'; bDef.textContent = 'Set Default';
+          bDef.onclick = () => runAccountAction('set_default', a.alias);
+          actions.appendChild(bDef);
+        }}
+        const bLbl = document.createElement('button');
+        bLbl.type = 'button'; bLbl.className = 'sm'; bLbl.textContent = '+ Label';
+        bLbl.onclick = () => {{
+          const lbl = prompt('Add lookup label for ' + a.alias + ' (e.g. personal, work, court):');
+          if (lbl && lbl.trim()) runAccountAction('add_label', a.alias, lbl.trim());
+        }};
+        actions.appendChild(bLbl);
+
+        const bRem = document.createElement('button');
+        bRem.type = 'button'; bRem.className = 'sm'; bRem.textContent = 'Remove';
+        bRem.onclick = () => {{
+          if (confirm('Remove saved Hugging Face profile "' + a.alias + '"? Local transcripts and cached models are untouched.')) {{
+            runAccountAction('remove', a.alias);
+          }}
+        }};
+        actions.appendChild(bRem);
+
+        row.appendChild(meta);
+        row.appendChild(actions);
+        listEl.appendChild(row);
+      }});
+    }}
+    async function refreshAccounts() {{
+      try {{
+        const resp = await fetch('/api/v1/accounts', {{ headers: authHeaders() }});
+        if (!resp.ok) return;
+        const data = await resp.json();
+        renderAccounts(data);
+      }} catch {{}}
+    }}
+    async function launchHfOAuth() {{
+      setLoading(true, 'Opening Roshi Hugging Face PKCE OAuth window…');
+      try {{
+        const resp = await fetch('/api/v1/accounts/oauth', {{
+          method: 'POST',
+          headers: authHeaders({{ 'Content-Type': 'application/json' }}),
+          body: JSON.stringify({{}})
+        }});
+        const data = await resp.json();
+        if (!resp.ok) {{
+          showAcctToast(data.error || 'Could not launch Hugging Face OAuth window.', true);
+          return;
+        }}
+        if (data.launched) {{
+          showAcctToast('Opened Roshi Hugging Face OAuth setup window. Refreshing after sign-in…', false);
+        }} else {{
+          window.open(data.setup_url || 'https://roshi.env.local/setup/hf', '_blank', 'noopener');
+          showAcctToast('Opened ' + (data.setup_url || 'https://roshi.env.local/setup/hf') + ' in browser.', false);
+        }}
+      }} catch (err) {{
+        showAcctToast('OAuth launch failed: ' + err, true);
+      }} finally {{
+        setLoading(false);
+      }}
+    }}
+    async function submitAddAccount() {{
+      const alias = document.getElementById('acct-alias').value.trim();
+      const username = document.getElementById('acct-username').value.trim();
+      const labelsRaw = document.getElementById('acct-labels').value.trim();
+      const token = document.getElementById('acct-token').value.trim();
+      const makeDefault = document.getElementById('acct-default').checked;
+      if (!alias || !token) {{
+        showAcctToast('Both Account Alias and Hugging Face Token are required.', true);
+        return;
+      }}
+      const labels = labelsRaw ? labelsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+      setLoading(true, 'Saving Hugging Face account locally…');
+      try {{
+        const resp = await fetch('/api/v1/accounts/add', {{
+          method: 'POST',
+          headers: authHeaders({{ 'Content-Type': 'application/json' }}),
+          body: JSON.stringify({{ alias, username, labels, token, make_default: makeDefault }})
+        }});
+        const data = await resp.json();
+        if (!resp.ok) {{
+          showAcctToast(data.error || 'Failed to save account.', true);
+          return;
+        }}
+        closeAddAccountModal();
+        if (data.accounts_status) renderAccounts(data.accounts_status);
+        showAcctToast('Saved Hugging Face account "' + alias + '" safely on disk.', false);
+        refreshState();
+      }} catch (err) {{
+        showAcctToast('Save failed: ' + err, true);
+      }} finally {{
+        setLoading(false);
+      }}
+    }}
+    async function runAccountAction(action, account, label) {{
+      setLoading(true, 'Updating Hugging Face accounts…');
+      try {{
+        const payload = {{ action, account }};
+        if (label) payload.label = label;
+        const resp = await fetch('/api/v1/accounts/action', {{
+          method: 'POST',
+          headers: authHeaders({{ 'Content-Type': 'application/json' }}),
+          body: JSON.stringify(payload)
+        }});
+        const data = await resp.json();
+        if (!resp.ok) {{
+          showAcctToast(data.error || 'Account update failed.', true);
+          return;
+        }}
+        if (data.accounts_status) renderAccounts(data.accounts_status);
+        showAcctToast('Updated account "' + account + '".', false);
+        refreshState();
+      }} catch (err) {{
+        showAcctToast('Account action failed: ' + err, true);
+      }} finally {{
+        setLoading(false);
+      }}
+    }}
     refreshState();
+    refreshAccounts();
   </script>
 """ + _render_install_widget() + """
 </body>
@@ -909,6 +1230,62 @@ class HostingManager:
             return res if isinstance(res, dict) else {}
         except Exception:
             return {}
+
+    def accounts_payload(self) -> dict[str, Any]:
+        """Return safe Hugging Face account inventory & shared PKCE OAuth status (never raw tokens)."""
+        store = AccountStore(state_dir=self.state_dir)
+        status = store.get_status()
+        shared_oauth: dict[str, Any] = {
+            "connected": False,
+            "username": None,
+            "token_preview": None,
+            "setup_url": ENV_SETUP_HF_URL,
+        }
+        env_hf_path = Path.home() / ".roshi-environment-mcp" / "hf_auth.json"
+        if env_hf_path.is_file():
+            try:
+                rec = json.loads(env_hf_path.read_text(encoding="utf-8"))
+                if isinstance(rec, dict):
+                    exp = rec.get("expires_at")
+                    expired = bool(exp and time.time() >= float(exp))
+                    tok = str(rec.get("access_token") or "").strip()
+                    if tok and not expired:
+                        user = rec.get("user") if isinstance(rec.get("user"), dict) else {}
+                        shared_oauth["connected"] = True
+                        shared_oauth["username"] = user.get("preferred_username") or user.get("name") or "oauth"
+                        shared_oauth["token_preview"] = _mask_hf_secret(tok)
+            except Exception:
+                pass
+        status["status"] = "ok"
+        status["shared_oauth"] = shared_oauth
+        status["setup_url"] = ENV_SETUP_HF_URL
+        return status
+
+    def trigger_hf_oauth_window(self) -> dict[str, Any]:
+        """Ask Roshi's Environment daemon to pop open the native Hugging Face PKCE OAuth window."""
+        launched = False
+        detail = ""
+        try:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{ENV_LOCAL_DAEMON_PORT}/api/v1/hf/open-setup",
+                data=b"{}",
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with opener.open(req, timeout=1.5) as resp:
+                if 200 <= resp.status < 300:
+                    launched = True
+                    detail = "Launched native Roshi Hugging Face OAuth setup window."
+        except Exception:
+            launched = False
+            detail = "Roshi Environment daemon is not running; open the canonical setup URL directly."
+        return {
+            "status": "ok",
+            "launched": launched,
+            "setup_url": ENV_SETUP_HF_URL,
+            "message": detail,
+        }
 
     def health_payload(self) -> dict[str, Any]:
         cfg = self.load_config()
@@ -993,6 +1370,14 @@ class HostingManager:
             def _send_json(self, payload: dict[str, Any], status: int = 200, extra_headers: dict[str, str] | None = None) -> None:
                 raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
                 self._send_bytes(status, "application/json; charset=utf-8", raw, extra_headers=extra_headers)
+
+            def _drain_request_body(self) -> None:
+                try:
+                    length = int(self.headers.get("Content-Length") or 0)
+                    if 0 < length <= 262_144:
+                        self.rfile.read(length)
+                except Exception:
+                    pass
 
             def _read_json(self) -> dict[str, Any]:
                 length = int(self.headers.get("Content-Length") or 0)
@@ -1116,6 +1501,13 @@ class HostingManager:
                     self._send_json(mgr.hosting_status(), status=200)
                     return
 
+                if path == "/api/v1/accounts":
+                    allowed, _ = self._check_access()
+                    if not allowed:
+                        return
+                    self._send_json(mgr.accounts_payload(), status=200)
+                    return
+
                 self._send_json({"status": "error", "error": "Not found."}, status=404)
 
             def do_POST(self) -> None:
@@ -1124,6 +1516,7 @@ class HostingManager:
 
                 if path in ("/api/v1/app/install", "/api/v1/app/dismiss-install", "/api/v1/app/open"):
                     if not is_loopback_request(self.client_address[0], self.headers):
+                        self._drain_request_body()
                         self._send_json(
                             {"status": "error", "error": f"{path} is strictly restricted to loopback requests."},
                             status=403,
@@ -1162,6 +1555,91 @@ class HostingManager:
                             allow_delegate=False,
                         )
                         self._send_json(res, status=200)
+                        return
+
+                if path in ("/api/v1/accounts/oauth", "/api/v1/accounts/add", "/api/v1/accounts/action"):
+                    if not is_loopback_request(self.client_address[0], self.headers):
+                        self._drain_request_body()
+                        self._send_json(
+                            {"status": "error", "error": f"{path} is strictly restricted to loopback requests."},
+                            status=403,
+                        )
+                        return
+                    try:
+                        body = self._read_json()
+                    except Exception as exc:
+                        self._send_json({"status": "error", "error": f"Invalid JSON payload: {exc}"}, status=400)
+                        return
+
+                    if path == "/api/v1/accounts/oauth":
+                        self._send_json(mgr.trigger_hf_oauth_window(), status=200)
+                        return
+
+                    store = AccountStore(state_dir=mgr.state_dir)
+                    if path == "/api/v1/accounts/add":
+                        alias = str(body.get("alias") or "").strip()
+                        token = str(body.get("token") or "").strip() or None
+                        username = str(body.get("username") or "").strip()
+                        raw_labels = body.get("labels")
+                        labels = raw_labels if isinstance(raw_labels, list) else None
+                        make_default = bool(body.get("make_default", False))
+                        try:
+                            saved = store.upsert_account(
+                                alias,
+                                token,
+                                username=username,
+                                labels=labels,
+                                make_default=make_default,
+                            )
+                        except ValueError as exc:
+                            self._send_json({"status": "error", "error": str(exc)}, status=400)
+                            return
+                        self._send_json(
+                            {
+                                "status": "ok",
+                                "account": saved,
+                                "accounts_status": mgr.accounts_payload(),
+                            },
+                            status=200,
+                        )
+                        return
+
+                    if path == "/api/v1/accounts/action":
+                        act = str(body.get("action") or "").strip().lower()
+                        acct = str(body.get("account") or "").strip()
+                        lbl = str(body.get("label") or "").strip()
+                        try:
+                            if act == "set_default":
+                                result = store.set_default_account(acct)
+                            elif act == "add_label":
+                                result = store.add_label(acct, lbl)
+                            elif act == "remove_label":
+                                result = store.remove_label(acct, lbl)
+                            elif act == "remove":
+                                result = store.remove_account(acct)
+                            else:
+                                self._send_json(
+                                    {
+                                        "status": "error",
+                                        "error": f"Unknown account action {act!r}. Expected set_default, add_label, remove_label, or remove.",
+                                    },
+                                    status=400,
+                                )
+                                return
+                        except AccountNotFoundError as exc:
+                            self._send_json({"status": "error", "error": str(exc)}, status=404)
+                            return
+                        except ValueError as exc:
+                            self._send_json({"status": "error", "error": str(exc)}, status=400)
+                            return
+                        self._send_json(
+                            {
+                                "status": "ok",
+                                "result": result,
+                                "accounts_status": mgr.accounts_payload(),
+                            },
+                            status=200,
+                        )
                         return
 
                 if path != "/api/v1/hosting":
