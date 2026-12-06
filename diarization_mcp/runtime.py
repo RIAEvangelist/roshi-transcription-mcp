@@ -229,7 +229,26 @@ def discover_models(nemo_bin: Path | None, models_dir: Path | None) -> list[Mode
             found_path: Path | None = None
             source = "nemo-speech-cache"
 
-            if models_dir and repo:
+            # Check higher-precision local GGUFs (F32 > BF16 > F16) first so doctor/status
+            # accurately reflects the full-precision weights used at runtime.
+            if filename:
+                stem_base = re.sub(
+                    r"\.(?:f32|fp32|bf16|f16|fp16|q8_0|q6_k|q5_k|q4_k|nvfp4|mxfp4)\.gguf$",
+                    "",
+                    filename,
+                    flags=re.IGNORECASE,
+                ).lower()
+                for suffix in (".f32.gguf", ".bf16.gguf", ".f16.gguf"):
+                    for root in extra_roots:
+                        matches = [p for p in root.glob("*.gguf") if p.name.lower() == f"{stem_base}{suffix}"]
+                        if matches:
+                            found_path = matches[0]
+                            source = "local-gguf"
+                            break
+                    if found_path:
+                        break
+
+            if not found_path and models_dir and repo:
                 parts = repo.split("/")
                 rev_path = models_dir.joinpath(*parts, revision, filename) if revision else None
                 if rev_path and rev_path.exists():
@@ -246,6 +265,11 @@ def discover_models(nemo_bin: Path | None, models_dir: Path | None) -> list[Mode
                     direct = root / filename
                     if direct.exists():
                         found_path = direct
+                        source = "local-gguf"
+                        break
+                    matches = [p for p in root.glob("*.gguf") if p.name.lower() == f"{stem_base}.q8_0.gguf"]
+                    if matches:
+                        found_path = matches[0]
                         source = "local-gguf"
                         break
 
