@@ -34,6 +34,8 @@ SPEAKER_INFERENCE_SYSTEM_PROMPT = (
     "recording title/metadata, and any supplied roster. "
     "Never leave a speaker as a generic placeholder ('SPEAKER 1', 'D1') when conversational context supports an honest "
     "inferred name, title/role, or both (e.g. 'Brandon', 'Isaac (Advisor)', 'Officer Ramirez', 'THE COURT', 'Intake Representative'). "
+    "CRITICAL DIRECTIONALITY RULE: When cluster X greets or addresses someone by name (e.g. X says 'Hey Isaac, how are you?'), "
+    "that name ('Isaac') belongs to the OTHER cluster replying to X — NEVER to cluster X itself! "
     "Never fabricate a proper name that is not spoken, directly addressed, or supplied in metadata/roster; when only a role/title "
     "is supported by context, provide that accurate role/title and cite exact turn evidence."
 )
@@ -165,6 +167,43 @@ _CONTEXTUAL_ROLE_PATTERNS: list[tuple[re.Pattern[str], str, str, float, str]] = 
 ]
 
 
+def _extract_llm_json(raw_text: str) -> dict[str, Any] | None:
+    """Strip <think>...</think> reasoning blocks and code fences, then parse outer JSON object."""
+    text = str(raw_text or "").strip()
+    if not text:
+        return None
+    # Strip Qwen / DeepSeek / reasoning-model thinking tags
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S | re.I).strip()
+    # Handle unclosed <think> if model hit token limit before closing tag
+    if "<think>" in text.lower() and "</think>" not in text.lower():
+        after = re.split(r"</think>", text, flags=re.I)[-1]
+        text = after.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S).strip()
+    try:
+        parsed = json.loads(text)
+        return parsed if isinstance(parsed, dict) else None
+    except Exception:
+        pass
+    # Fallback: locate outermost JSON object
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end > start:
+        try:
+            parsed = json.loads(text[start : end + 1])
+            return parsed if isinstance(parsed, dict) else None
+        except Exception:
+            return None
+    return None
+
+
+def _is_codec_or_non_chat_model(inst: dict[str, Any]) -> bool:
+    name = " ".join(
+        str(inst.get(k) or "") for k in ("display_name", "model_id", "api_model", "file_path")
+    ).lower()
+    return any(tok in name for tok in ("codec", "nanocodec", "magpie", "kokoro", "diarization", "parakeet", "whisper"))
+
+
 def _discover_running_local_llm() -> dict[str, str] | None:
     """Query Roshi Environment / Model Manager for any currently running local OpenAI-compatible LLM."""
     ctx = ssl._create_unverified_context()
@@ -172,12 +211,13 @@ def _discover_running_local_llm() -> dict[str, str] | None:
         urllib.request.ProxyHandler({}),
         urllib.request.HTTPSHandler(context=ctx),
     )
+    candidates: list[dict[str, str]] = []
     for url in (
         "https://roshi.env.local/api/v1/models/status",
         "https://roshi.models.local/api/v1/status",
     ):
         try:
-            with opener.open(url, timeout=0.9) as resp:
+            with opener.open(url, timeout=12.0) as resp:
                 if resp.status != 200:
                     continue
                 data = json.loads(resp.read().decode("utf-8"))
@@ -185,19 +225,61 @@ def _discover_running_local_llm() -> dict[str, str] | None:
             continue
         instances = data.get("managed_instances") or data.get("instances") or []
         for inst in instances:
-            if not isinstance(inst, dict):
+            if not isinstance(inst, dict) or _is_codec_or_non_chat_model(inst):
+                continue
+            status = str(inst.get("status") or "running").lower()
+            if status in ("stopped", "error", "failed", "exited"):
                 continue
             mod = str(inst.get("modality") or "").lower()
             tags = [str(t).lower() for t in (inst.get("task_tags") or [])]
             if mod in ("llm", "chat", "text") or any(t in ("llm", "chat", "summarize") for t in tags):
-                ep = str(inst.get("endpoint") or inst.get("base_url") or inst.get("url") or "").rstrip("/")
+                ep = str(
+                    inst.get("endpoint_url") or inst.get("endpoint") or inst.get("base_url") or inst.get("url") or ""
+                ).rstrip("/")
                 if ep:
-                    return {
-                        "endpoint": ep,
-                        "model": str(inst.get("api_model") or inst.get("model_id") or inst.get("display_name") or "local"),
-                        "display_name": str(inst.get("display_name") or inst.get("model_id") or "Local LLM"),
-                    }
+                    candidates.append(
+                        {
+                            "endpoint": ep,
+                            "model": str(inst.get("api_model") or inst.get("model_name") or inst.get("model_id") or inst.get("display_name") or "local"),
+                            "display_name": str(inst.get("model_name") or inst.get("display_name") or inst.get("model_id") or "Local LLM"),
+                        }
+                    )
+        if candidates:
+            # Prefer flagship reasoning models (Qwen3.8 / Gemma 4 / larger) when multiple are running
+            candidates.sort(
+                key=lambda c: (
+                    1 if any(k in c["display_name"].lower() for k in ("qwen3.8", "qwen3.6", "qwen3.5", "gemma-4", "27b", "31b", "35b")) else 0
+                ),
+                reverse=True,
+            )
+            return candidates[0]
     return None
+
+
+def _build_representative_excerpt(turns: list[dict[str, Any]], max_chars: int = 16000) -> str:
+    """Sample opening, middle, and closing turns so long recordings keep full context."""
+    total = len(turns)
+    if total <= 150:
+        indices = list(range(total))
+    else:
+        mid_start = max(85, total // 2 - 20)
+        indices = (
+            list(range(0, 85))
+            + list(range(mid_start, min(total - 25, mid_start + 40)))
+            + list(range(max(0, total - 25), total))
+        )
+    lines: list[str] = []
+    prev_i = -1
+    for i in indices:
+        if prev_i >= 0 and i > prev_i + 1:
+            lines.append(f"... ({i - prev_i - 1} turns omitted) ...")
+        prev_i = i
+        t = turns[i]
+        cid = str(t.get("cluster_id") or "UNASSIGNED")
+        txt = " ".join(str(t.get("text") or "").split())
+        if txt:
+            lines.append(f"#{i + 1} [{cid}] {txt[:260]}")
+    return "\n".join(lines)[:max_chars]
 
 
 def _infer_speakers_via_local_llm(
@@ -208,18 +290,13 @@ def _infer_speakers_via_local_llm(
     roster_entries: list[RosterEntry],
     recording_context: str = "",
 ) -> dict[str, dict[str, Any]]:
-    """Ask a running local LLM (via Roshi Model Manager) to infer name/title/role for unresolved clusters."""
+    """Ask a running local LLM (via Roshi Model Manager) to infer name/title/role for clusters."""
     if not unresolved_clusters or not turns:
         return {}
     llm = _discover_running_local_llm()
     if not llm:
         return {}
-    excerpt_lines = []
-    for t in turns[:140]:
-        cid = str(t.get("cluster_id") or "UNASSIGNED")
-        txt = " ".join(str(t.get("text") or "").split())
-        if txt:
-            excerpt_lines.append(f"[{cid}] {txt[:220]}")
+    excerpt = _build_representative_excerpt(turns, max_chars=6500)
     roster_str = ", ".join(
         " ".join(x for x in (e.honorific, e.name, f"({e.role or e.title})" if (e.role or e.title) else "") if x)
         for e in roster_entries
@@ -233,18 +310,22 @@ def _infer_speakers_via_local_llm(
         f"Context: {recording_context or 'Audio recording'}\n"
         f"Roster hints: {roster_str or 'None'}\n"
         f"Already identified: {known_str or 'None'}\n"
-        f"Target clusters to identify: {', '.join(unresolved_clusters)}\n\n"
-        "Return ONLY valid JSON mapping each target cluster_id to:\n"
-        '{"name": "string or null", "title": "string or null", "role": "string or null", '
-        '"evidence": "short quote or reasoning"}\n\n'
-        "Transcript excerpt:\n" + "\n".join(excerpt_lines)[:9500]
+        f"Target clusters to identify/refine: {', '.join(unresolved_clusters)}\n\n"
+        "Carefully analyze greetings, replies, self-introductions, who asks vs. answers, and professional/legal/personal roles.\n"
+        "Never fabricate a proper name that does not appear in the transcript, title, or roster, and never swap clusters.\n"
+        "Return ONLY valid JSON with this exact schema:\n"
+        '{"reasoning": "2-4 concise sentences tracing which cluster greets whom, who replies, and each speaker\'s actual role", '
+        '"clusters": {"<cluster_id>": {"name": "string or null", "title": "string or null", "role": "string or null", '
+        '"evidence": "short quote"}}}\n\n'
+        "Transcript excerpt:\n" + excerpt
     )
     ep = llm["endpoint"]
     chat_url = ep if ep.endswith("/chat/completions") else (f"{ep}/v1/chat/completions" if not ep.endswith("/v1") else f"{ep}/chat/completions")
     payload = {
         "model": llm["model"],
         "temperature": 0.1,
-        "max_tokens": 600,
+        "max_tokens": 1024,
+        "chat_template_kwargs": {"enable_thinking": False},
         "messages": [
             {"role": "system", "content": SPEAKER_INFERENCE_SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
@@ -262,13 +343,16 @@ def _infer_speakers_via_local_llm(
         method="POST",
     )
     try:
-        with opener.open(req, timeout=22.0) as resp:
+        with opener.open(req, timeout=60.0) as resp:
             body = json.loads(resp.read().decode("utf-8"))
-        content = str(body["choices"][0]["message"]["content"]).strip()
-        if content.startswith("```"):
-            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.S).strip()
-        parsed = json.loads(content)
-        return parsed if isinstance(parsed, dict) else {}
+        msg = body["choices"][0]["message"]
+        content = str(msg.get("content") or "").strip()
+        parsed = _extract_llm_json(content)
+        if not isinstance(parsed, dict):
+            return {}
+        if isinstance(parsed.get("clusters"), dict):
+            return parsed["clusters"]
+        return parsed
     except Exception:
         return {}
 
@@ -327,6 +411,11 @@ def _clean_person_name(raw: str) -> str | None:
     cleaned: list[str] = []
     for tok in tokens:
         low = tok.lower().rstrip(".")
+        # Reject English contractions like I'll, we'll, you're, he's, don't
+        if re.search(r"'(?:ll|re|ve|m|d|s|t)$", low):
+            if cleaned:
+                break
+            continue
         if low in NON_NAME_WORDS or low in HONORIFICS:
             if cleaned:
                 break
@@ -803,21 +892,39 @@ def identify_speakers(
 
         if nxt is not None and nxt_cid != cid and nxt_cid != "UNASSIGNED":
             # Honorific + Surname direct address: "Ms. Borges, any objection?" / "Mr. Miller, if you'd like..."
+            # Guard against 3rd-person mentions ("Judge Weldon said...", "Officer Smith was...") and long monologues!
             addr_matches = list(
                 re.finditer(
                     r"\b((?i:mr\.?|ms\.?|mrs\.?|miss|dr\.?|doctor|officer|detective|deputy|sergeant|judge))\s+([A-Z][a-z'-]{2,})\b",
                     text,
                 )
             )
-            if addr_matches and (
+            if addr_matches and len(text.split()) <= 35 and (
                 text.endswith("?")
                 or re.search(r"\b(any objection|your appearance|go ahead|do you agree|any questions|your turn|please state|tell me|would you)\b", low)
-                or len(text.split()) <= 18
+                or len(text.split()) <= 16
             ):
                 am = addr_matches[-1]
+                after_match = text[am.end():].lstrip()
+                is_third_person = bool(
+                    re.match(
+                        r"^(?:said|says|told|was|is|were|had|has|did|does|would|will|ordered|ruled|gave|made|sent|got|put|went|came|called|filed|denied|granted|signed|wrote|and\s+|'s\b)",
+                        after_match,
+                        re.IGNORECASE,
+                    )
+                )
+                before_match = text[:am.start()].rstrip().lower()
+                is_about_prep = bool(
+                    re.search(r"\b(?:with|about|from|before|to|for|told|asked|saw|met|of|by|that|where|when)\s*$", before_match)
+                )
                 hon = HONORIFICS.get(am.group(1).lower().rstrip("."), am.group(1).upper())
                 sur = am.group(2)
-                if sur.lower() not in NON_NAME_WORDS:
+                if (
+                    not is_third_person
+                    and not is_about_prep
+                    and sur.lower() not in NON_NAME_WORDS
+                    and not re.search(r"'(?:ll|re|ve|m|d|s|t)$", sur, re.I)
+                ):
                     votes[nxt_cid].append((
                         6.5,
                         "direct_address",
@@ -830,13 +937,18 @@ def identify_speakers(
                 r"\b(?i:(?:hello|hi|hey)(?:,?\s+(?:hey|hi|there))?|thanks|thank you|listen|okay|ok),?\s+([A-Z][a-z'-]{2,18})\b",
                 text,
             )
-            if greet and greet.group(1).lower() not in NON_NAME_WORDS:
+            if (
+                greet
+                and greet.group(1).lower() not in NON_NAME_WORDS
+                and not re.search(r"'(?:ll|re|ve|m|d|s|t)$", greet.group(1), re.I)
+            ):
                 fname = greet.group(1)
+                is_opening_greet = bool(re.search(r"\b(?:hello|hi|hey)\b", greet.group(0), re.I)) and idx <= 10
                 votes[nxt_cid].append((
-                    6.0,
+                    8.0 if is_opening_greet else 5.5,
                     "direct_address",
                     {"name": fname},
-                    f"{tid} addressed '{fname}' -> {nxt_tid} replied after {gap:.1f}s",
+                    f"{tid} addressed '{fname}' -> {nxt_tid} ({nxt.get('start')}s) replied after {gap:.1f}s",
                 ))
 
             # Role direct address: "Father, any objection?" / "Mother, your full name." / "Counsel, ..."
@@ -1000,12 +1112,17 @@ def identify_speakers(
             sample_quotes=st["samples"],
         ).to_dict()
 
-    # Optional contextual LLM inference pass via Roshi Model Manager for any still-unidentified/low-confidence clusters
+    # Optional contextual LLM inference pass via Roshi Model Manager for any non-high-confidence or mixed clusters
     if use_local_llm:
         unresolved = [
             cid
             for cid, info in identities.items()
-            if cid != "UNASSIGNED" and info.get("confidence") in ("unidentified", "low")
+            if cid != "UNASSIGNED"
+            and (
+                info.get("confidence") in ("unidentified", "low")
+                or (info.get("confidence") == "medium" and not info.get("name"))
+                or bool(info.get("mixed_cluster_warning"))
+            )
         ]
         if unresolved:
             llm_inferred = _infer_speakers_via_local_llm(
