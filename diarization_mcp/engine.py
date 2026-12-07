@@ -964,7 +964,7 @@ def run_transcription_pipeline(
             )
             passes.append(sec_pass)
             asr_outputs["parakeet_tdt_mix"] = sec_payload
-        if primary_model != "nemotron-3.5" and has_nemotron:
+        if primary_model != "nemotron-3.5" and has_nemotron and (profile_key == "court" or len(asr_outputs) < 2):
             sec_payload, sec_pass = run_nemo_asr(
                 mix_wav,
                 raw_dir / "nemotron_3_5_mix.json",
