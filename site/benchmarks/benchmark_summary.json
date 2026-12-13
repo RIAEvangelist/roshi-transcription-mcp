@@ -90,26 +90,26 @@
         "edits": 0
       },
       "files": {
-        "pdf": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_COURT.pdf",
-        "txt": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_COURT.txt",
-        "md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_COURT.md",
-        "timestamped_md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_TIMESTAMPED.md"
+        "pdf": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_COURT.pdf",
+        "txt": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_COURT.txt",
+        "md": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_COURT.md",
+        "timestamped_md": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_TIMESTAMPED.md"
       },
       "preview_pages": [
         {
           "page": 1,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_1.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_1_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_1.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_1_thumb.png"
         },
         {
           "page": 3,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_3.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_3_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_3.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_3_thumb.png"
         },
         {
           "page": 4,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_4.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_4_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_4.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp32\\output\\whisper_large_v3_fp32_page_4_thumb.png"
         }
       ],
       "sample_excerpt": "Steven Tobin, good morning, sir. Good morning. Mr. Tobin, you split evenly between red lights and speeding. You have two speeding and two red lights. Now, who's this, who's this? Oh, that's my mother. You're still taking care of this kid after all these years. Why don't you get on the other side of him, okay? Over here? He told me he had two tickets. I went down. Friday. Wednesday? Friday. He ended up with four tickets, and one he already paid. A"
@@ -179,26 +179,26 @@
         "edits": 2
       },
       "files": {
-        "pdf": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_COURT.pdf",
-        "txt": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_COURT.txt",
-        "md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_COURT.md",
-        "timestamped_md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_TIMESTAMPED.md"
+        "pdf": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_COURT.pdf",
+        "txt": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_COURT.txt",
+        "md": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_COURT.md",
+        "timestamped_md": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_TIMESTAMPED.md"
       },
       "preview_pages": [
         {
           "page": 1,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_1.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_1_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_1.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_1_thumb.png"
         },
         {
           "page": 3,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_3.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_3_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_3.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_3_thumb.png"
         },
         {
           "page": 4,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_4.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_4_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_4.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_fp16\\output\\whisper_large_v3_fp16_page_4_thumb.png"
         }
       ],
       "sample_excerpt": "Steven Tobin, good morning, sir. Good morning. Mr. Tobin, you split evenly between red lights and speeding. You have two speeding and two red lights. Now, who's this, who's this? Oh, that's my mother. You're still taking care of this kid after all these years. Why don't you get on the other side of him, okay? Over here? He told me he had two tickets. I went down. Friday. Wednesday? Friday. He ended up with four tickets, and one he already paid. A"
@@ -268,26 +268,26 @@
         "edits": 62
       },
       "files": {
-        "pdf": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_COURT.pdf",
-        "txt": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_COURT.txt",
-        "md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_COURT.md",
-        "timestamped_md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_TIMESTAMPED.md"
+        "pdf": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_COURT.pdf",
+        "txt": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_COURT.txt",
+        "md": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_COURT.md",
+        "timestamped_md": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_TIMESTAMPED.md"
       },
       "preview_pages": [
         {
           "page": 1,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_1.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_1_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_1.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_1_thumb.png"
         },
         {
           "page": 3,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_3.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_3_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_3.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_3_thumb.png"
         },
         {
           "page": 4,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_4.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_4_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_4.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\whisper_large_v3_turbo_fp16\\output\\whisper_large_v3_turbo_fp16_page_4_thumb.png"
         }
       ],
       "sample_excerpt": ". Stephen Tobin, good morning, sir. Good morning. Mr. Tobin, you split evenly between red lights and speeding. You have two speeding and two red lights. Now, who's this, who's this? Oh, that's my mother, she. You're still taking care of this kid after all these years. Why don't you get on the other side of him, okay? Over here. He told me he had two tickets. I went down. Friday. Wednesday? Friday. Friday. He ended up with four tickets, and one he"
@@ -357,26 +357,26 @@
         "edits": 131
       },
       "files": {
-        "pdf": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_COURT.pdf",
-        "txt": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_COURT.txt",
-        "md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_COURT.md",
-        "timestamped_md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_TIMESTAMPED.md"
+        "pdf": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_COURT.pdf",
+        "txt": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_COURT.txt",
+        "md": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_COURT.md",
+        "timestamped_md": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_TIMESTAMPED.md"
       },
       "preview_pages": [
         {
           "page": 1,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_1.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_1_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_1.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_1_thumb.png"
         },
         {
           "page": 3,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_3.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_3_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_3.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_3_thumb.png"
         },
         {
           "page": 4,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_4.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_4_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_4.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\parakeet_tdt_v3_q8\\output\\parakeet_tdt_v3_q8_page_4_thumb.png"
         }
       ],
       "sample_excerpt": "Stephen Tobin. Morning, sir. Good morning. Mr. Tobin, you uh you split evenly between red lights and speeding. You have two speeding and two red lights. Now who's this? Who's this? Oh, that's my uh mother. You're still taking care of this kid after all these years. Uh why don't you get on the other side of him, okay? He um he told me he had two tickets. I went down Friday. Wednesday? Friday. Friday. He ends up with uh five tickets and money alrea"
@@ -446,26 +446,26 @@
         "edits": 197
       },
       "files": {
-        "pdf": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_COURT.pdf",
-        "txt": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_COURT.txt",
-        "md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_COURT.md",
-        "timestamped_md": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_TIMESTAMPED.md"
+        "pdf": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_COURT.pdf",
+        "txt": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_COURT.txt",
+        "md": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_COURT.md",
+        "timestamped_md": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_TIMESTAMPED.md"
       },
       "preview_pages": [
         {
           "page": 1,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_1.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_1_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_1.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_1_thumb.png"
         },
         {
           "page": 3,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_3.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_3_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_3.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_3_thumb.png"
         },
         {
           "page": 4,
-          "full_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_4.png",
-          "thumb_png": "C:\\Users\\codex\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_4_thumb.png"
+          "full_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_4.png",
+          "thumb_png": "~\\.gemini\\antigravity\\brain\\c8d75515-7caf-41e8-a732-9c11c0b5b6ef\\scratch\\bench\\results\\nemotron_3_5_asr_q8\\output\\nemotron_3_5_asr_q8_page_4_thumb.png"
         }
       ],
       "sample_excerpt": "Stephen Tobin morning, sir. Good morning Mr. Tobin you uh you split evenly between red lights and speeding. You have two speeding. Now who's this? Who's this? Oh, that's my uh mother you're still taking care of this kid after all these years why don't you get on the other side of him? Okay, he told me he had two tickets I went down Friday Wednesday Friday Friday he ends up with he can't pay any honor for both the next two months if you can give h"

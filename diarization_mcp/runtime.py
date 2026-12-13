@@ -204,7 +204,6 @@ def _extra_gguf_search_roots() -> list[Path]:
     for candidate in [
         Path.home() / "models",
         Path.home() / ".cache" / "roshi-diarization-mcp" / "models",
-        Path.home() / "Desktop" / "24FL001068" / "work" / "ftr_audio_capture_2026-10-21" / "gpu_review" / "parakeet",
     ]:
         if candidate.exists():
             roots.append(candidate)
@@ -431,7 +430,6 @@ def _discover_whisper() -> tuple[str | None, str | None, list[str]]:
     whisper_models: list[str] = []
     for search_dir in [
         Path.home() / ".cache" / "whisper",
-        Path.home() / "Desktop" / "24FL001068" / "work" / "ftr_audio_capture_2026-10-21" / "gpu_review" / "models",
     ]:
         if search_dir.exists():
             for pt in sorted(search_dir.glob("*.pt")):
@@ -442,10 +440,6 @@ def _discover_whisper() -> tuple[str | None, str | None, list[str]]:
     if env_py:
         candidates.append((Path(env_py), "auto"))
     candidates.extend([
-        (
-            Path.home() / "Desktop" / "24FL001068" / "work" / "ftr_audio_capture_2026-10-21" / "gpu_review" / "cuda_env" / "Scripts" / "python.exe",
-            "cuda",
-        ),
         (Path.home() / "Miniconda3" / "python.exe", "cpu"),
     ])
 

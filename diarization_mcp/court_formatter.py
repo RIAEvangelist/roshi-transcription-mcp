@@ -793,7 +793,7 @@ def render_court_markdown(
     meta: TranscriptMetadata,
     output_md: Path,
 ) -> Path:
-    """Render page-by-page line-numbered Markdown matching the 24FL001068 transcript MD convention."""
+    """Render page-by-page line-numbered Markdown matching the court-reporter transcript MD convention."""
     output_md.parent.mkdir(parents=True, exist_ok=True)
     header_title = (meta.case_name or meta.title).upper()
     out: list[str] = [

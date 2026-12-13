@@ -159,7 +159,7 @@ class TestSpeakerIdentification(unittest.TestCase):
                 "start": 1.0,
                 "end": 10.0,
                 "cluster_id": "D4",
-                "text": "I am a retired Superior Court judge. The matter before me is 24FL001068. Court is in recess.",
+                "text": "I am a retired Superior Court judge. The matter before me is 26CV001234. Court is in recess.",
                 "word_count": 17,
             },
             {
@@ -263,7 +263,7 @@ class TestCourtFormatterAndJobs(unittest.TestCase):
             case_name="TERUKO MILLER vs. BRANDON MILLER",
             petitioner="TERUKO MILLER",
             respondent="BRANDON MILLER",
-            case_number="24FL001068",
+            case_number="26CV001234",
             location="MONTEREY, CALIFORNIA",
             date="JANUARY 26, 2026",
             session="MORNING SESSION",
