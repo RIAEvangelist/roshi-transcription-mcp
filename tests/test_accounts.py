@@ -510,8 +510,8 @@ class TestAuthJsonAndVersionConsistency(unittest.TestCase):
         self.assertEqual(hf["setupUrl"], "https://roshi.env.local/setup/hf")
 
     def test_version_consistency_across_manifests(self) -> None:
-        self.assertEqual(diarization_mcp.__version__, "0.3.0")
         ver = diarization_mcp.__version__
+        self.assertRegex(ver, r"^\d+\.\d+\.\d+$")
         pyproject_txt = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn(f'version = "{ver}"', pyproject_txt)
 
