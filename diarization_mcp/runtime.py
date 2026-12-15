@@ -426,7 +426,7 @@ def is_model_installed(model_name_or_path: str, role: str, env: RuntimeEnvironme
 
 
 def _discover_whisper() -> tuple[str | None, str | None, list[str]]:
-    """Locate optional OpenAI Whisper Python executable (preferring CUDA env if installed)."""
+    """Locate local Whisper / faster-whisper Python executable (strongly preferring CUDA)."""
     whisper_models: list[str] = []
     for search_dir in [
         Path.home() / ".cache" / "whisper",
@@ -435,34 +435,66 @@ def _discover_whisper() -> tuple[str | None, str | None, list[str]]:
             for pt in sorted(search_dir.glob("*.pt")):
                 whisper_models.append(str(pt))
 
+    hf_fw_v3 = Path.home() / ".cache" / "huggingface" / "hub" / "models--Systran--faster-whisper-large-v3"
+    if hf_fw_v3.exists():
+        whisper_models.append(str(hf_fw_v3))
+
     env_py = os.environ.get("ROSHI_WHISPER_PYTHON")
     candidates: list[tuple[Path, str]] = []
     if env_py:
         candidates.append((Path(env_py), "auto"))
-    candidates.extend([
-        (Path.home() / "Miniconda3" / "python.exe", "cpu"),
-    ])
+    # Prefer the transcription MCP's own Python executable first (e.g. faster-whisper + ctranslate2 CUDA)
+    candidates.append((Path(sys.executable), "auto"))
+    if os.name == "nt":
+        candidates.append((Path.home() / ".cache" / "roshi-transcription-mcp" / "venv" / "Scripts" / "python.exe", "auto"))
+        candidates.append((Path.home() / "Miniconda3" / "python.exe", "cpu"))
+    else:
+        candidates.append((Path.home() / ".cache" / "roshi-transcription-mcp" / "venv" / "bin" / "python", "auto"))
 
+    probe_code = (
+        "dev = None\n"
+        "try:\n"
+        "    import ctranslate2, faster_whisper\n"
+        "    dev = 'cuda' if ctranslate2.get_cuda_device_count() > 0 else 'cpu'\n"
+        "except Exception:\n"
+        "    pass\n"
+        "if dev != 'cuda':\n"
+        "    try:\n"
+        "        import whisper, torch\n"
+        "        dev = 'cuda' if torch.cuda.is_available() else (dev or 'cpu')\n"
+        "    except Exception:\n"
+        "        pass\n"
+        "if not dev: raise SystemExit(1)\n"
+        "print(dev)\n"
+    )
+
+    seen: set[str] = set()
+    cpu_fallback: tuple[str, str] | None = None
     for py, hint_dev in candidates:
         if not py.exists():
             continue
+        key = str(py.resolve()).lower()
+        if key in seen:
+            continue
+        seen.add(key)
         try:
             proc = subprocess.run(
-                [
-                    str(py),
-                    "-c",
-                    "import whisper, torch; print('cuda' if torch.cuda.is_available() else 'cpu')",
-                ],
+                [str(py), "-c", probe_code],
                 capture_output=True,
                 text=True,
                 timeout=10,
             )
             if proc.returncode == 0:
                 dev = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else hint_dev
-                return str(py), dev, whisper_models
+                if dev == "cuda":
+                    return str(py), "cuda", whisper_models
+                if cpu_fallback is None:
+                    cpu_fallback = (str(py), dev)
         except Exception:
             continue
 
+    if cpu_fallback is not None:
+        return cpu_fallback[0], cpu_fallback[1], whisper_models
     return None, None, whisper_models
 
 
@@ -489,7 +521,10 @@ def select_best_installed_models(
     has_cuda_whisper_v3 = bool(
         env.whisper_python
         and env.whisper_device == "cuda"
-        and any(Path(m).name.lower() == "large-v3.pt" for m in env.whisper_models)
+        and any(
+            Path(m).name.lower() == "large-v3.pt" or "faster-whisper-large-v3" in str(m).lower()
+            for m in env.whisper_models
+        )
         and vram_gib >= 6.0
     )
     installed_asr = {m.alias.lower(): m for m in env.models if m.role == "asr" and m.installed}
