@@ -295,6 +295,103 @@ class TestCourtFormatterAndJobs(unittest.TestCase):
                 self.assertTrue(Path(res["files"][key]).exists())
                 self.assertGreater(Path(res["files"][key]).stat().st_size, 100)
 
+    def test_wrap_speaker_turn_prevents_single_letter_orphan_and_right_box_overflow(self) -> None:
+        from reportlab.pdfbase.pdfmetrics import stringWidth
+        from diarization_mcp.court_formatter import _wrap_speaker_turn
+
+        width = 56
+        indent = 10
+        long_labels = [
+            ("A" * 44, "Hello Your Honor, thank you.", None),
+            ("A" * 45, "Hello Your Honor, thank you.", None),
+            ("A" * 46, "I object to that question, Your Honor.", None),
+            ("UNIDENTIFIED MALE COUNSEL (DEPT 21 REPRESENTATIVE)", "Hello Your Honor, thank you.", None),
+            ("COUNSEL FOR RESPONDENT IN PRO PER (BRANDON CHARLES MILLER)", "Hello Your Honor, thank you.", "[00:12:34]"),
+            ("ATTORNEY GENERAL REPRESENTATIVE (SAN FRANCISCO OFFICE)", "I appreciate your time today, Your Honor.", None),
+            ("JUDGE STEPHEN A. SILLMAN (DEPT 21 TEMP)", "Yes, proceed carefully with your examination.", None),
+        ]
+        for label, text, ts in long_labels:
+            lines = _wrap_speaker_turn(label, text, width=width, indent=indent, timestamp_prefix=ts)
+            self.assertGreaterEqual(len(lines), 1)
+            self.assertTrue(all(len(line) <= width for line in lines), f"Line overflow for {label}: {lines}")
+            # First word of text must never be broken into a single-letter orphan on line 1
+            first_word = text.split(" ", 1)[0]
+            if ":" in lines[0] and lines[0].rstrip().endswith(":") is False:
+                after_colon = lines[0].split(":", 1)[1].strip()
+                if ts and after_colon.startswith(ts):
+                    after_colon = after_colon[len(ts) :].strip()
+                if after_colon:
+                    self.assertGreater(len(after_colon), 2, f"Orphan fragment on line 1: {lines}")
+                    self.assertTrue(after_colon.startswith(first_word), f"Split first word on line 1: {lines}")
+
+        turns = [
+            {
+                "turn_id": "T0001",
+                "start": 0.0,
+                "end": 4.0,
+                "cluster_id": "D1",
+                "text": "Hello Your Honor, thank you for hearing testimony about scheduling.",
+            },
+            {
+                "turn_id": "T0002",
+                "start": 4.5,
+                "end": 8.0,
+                "cluster_id": "D2",
+                "text": "I appreciate your brief appearance in Department Seventeen today.",
+            },
+        ]
+        speaker_map = {
+            "D1": {
+                "cluster_id": "D1",
+                "court_label": "UNIDENTIFIED MALE COUNSEL (DEPT 21 REPRESENTATIVE)",
+                "name": "Jordan Example",
+                "title": "Counsel",
+                "confidence": "medium",
+            },
+            "D2": {
+                "cluster_id": "D2",
+                "court_label": "ATTORNEY GENERAL REPRESENTATIVE (SAN FRANCISCO OFFICE)",
+                "name": "Casey Example",
+                "title": "Counsel",
+                "confidence": "high",
+            },
+        }
+        job_meta = {
+            "job_id": "wrap_overflow_test",
+            "profile": "dual",
+            "primary_pass": "parakeet_tdt_mix",
+            "probe": {"path": "C:/test/wrap.wav", "sha256": "deadbeef", "duration_seconds": 8.0, "sample_rate": 16000, "channels": 1},
+            "passes": [],
+        }
+        meta = TranscriptMetadata(title="WRAP & BOX OVERFLOW REGRESSION", lines_per_page=28, chars_per_line=56, speaker_indent=10)
+        pages, word_index = paginate_court_transcript(turns, speaker_map, job_meta, meta)
+
+        # Standalone wrapped speaker headers must stay <= width, fit inside PDF frame width, and never leak into word index
+        max_pdf_text_width_pt = 576.0 - 14.0 - 104.0  # box_right - right_pad - text_x
+        body_pages = [pg for pg in pages if pg.kind == "body"]
+        self.assertTrue(body_pages)
+        for pg in body_pages:
+            for line in pg.lines:
+                self.assertLessEqual(len(line), meta.chars_per_line, f"Body line overflow: {line!r}")
+                self.assertLessEqual(stringWidth(line, "Courier", 11.5), max_pdf_text_width_pt)
+        for header_word in ("unidentified", "representative", "francisco", "office"):
+            self.assertNotIn(header_word, word_index)
+        self.assertIn("testimony", word_index)
+
+        with tempfile.TemporaryDirectory() as td:
+            res = render_all_formats(
+                turns,
+                speaker_map,
+                job_meta,
+                meta,
+                Path(td),
+                stem="wrap_test",
+                formats=["pdf", "docx", "txt", "md"],
+            )
+            self.assertEqual(res["warnings"], [])
+            for key in ("pdf", "docx", "txt", "md"):
+                self.assertTrue(Path(res["files"][key]).exists())
+
     def test_job_manager_update_corrections_and_search(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

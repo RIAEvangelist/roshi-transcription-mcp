@@ -133,6 +133,128 @@ def _center(text: str, width: int) -> str:
     return (" " * pad) + s
 
 
+_MIN_INLINE_TURN_CHARS = 8
+
+
+def _wrap_preserving_words(
+    text: str,
+    *,
+    width: int,
+    initial_indent: str = "",
+    subsequent_indent: str = "",
+) -> list[str]:
+    """Wrap text to <= width without splitting normal words across lines.
+
+    Tokens longer than the remaining line width are hard-wrapped only as a last
+    resort so no line ever exceeds `width`.
+    """
+    wrapped = textwrap.wrap(
+        text,
+        width=width,
+        initial_indent=initial_indent,
+        subsequent_indent=subsequent_indent,
+        break_long_words=False,
+        break_on_hyphens=False,
+    )
+    safe_lines: list[str] = []
+    for line in wrapped:
+        if len(line) <= width:
+            safe_lines.append(line)
+            continue
+        line_indent = subsequent_indent if safe_lines else initial_indent
+        trimmed_body = line[len(line_indent) :] if line.startswith(line_indent) else line.lstrip()
+        if not safe_lines and initial_indent and len(initial_indent) >= width:
+            safe_lines.append(initial_indent[:width].rstrip())
+            line_indent = subsequent_indent
+        chunked = textwrap.wrap(
+            trimmed_body,
+            width=width,
+            initial_indent=line_indent,
+            subsequent_indent=subsequent_indent,
+            break_long_words=True,
+            break_on_hyphens=False,
+        )
+        safe_lines.extend(chunked or [line[:width]])
+    return safe_lines
+
+
+def _wrap_speaker_turn_with_header_count(
+    label: str,
+    text: str,
+    *,
+    width: int,
+    indent: int,
+    repeat_label: bool = True,
+    timestamp_prefix: str | None = None,
+) -> tuple[list[str], int]:
+    """Wrap a turn in court-reporter style and return `(lines, standalone_header_lines)`."""
+    cleaned = re.sub(r"\s+", " ", text).strip()
+    if not cleaned:
+        cleaned = "(Unintelligible.)"
+
+    prefix_parts: list[str] = []
+    if repeat_label:
+        prefix_parts.append(f"{label}:")
+    if timestamp_prefix:
+        prefix_parts.append(timestamp_prefix)
+
+    header_indent = " " * indent
+    if not prefix_parts:
+        first_token = cleaned.split(" ", 1)[0]
+        cont_avail = width - len(header_indent)
+        if len(cleaned) > max(0, cont_avail) and (
+            cont_avail < _MIN_INLINE_TURN_CHARS
+            or (len(first_token) <= width and cont_avail < len(first_token))
+        ):
+            return _wrap_preserving_words(cleaned, width=width), 0
+        lines = _wrap_preserving_words(cleaned, width=width, initial_indent=header_indent)
+        if len(lines) > 1:
+            first_inline = lines[0][len(header_indent) :].strip()
+            if len(first_inline) <= 2:
+                return _wrap_preserving_words(cleaned, width=width), 0
+        return lines, 0
+
+    prefix_body = "  ".join(prefix_parts)
+    header_line = f"{header_indent}{prefix_body}"
+    first_prefix = f"{header_line}  "
+    remaining = width - len(first_prefix)
+    first_token = cleaned.split(" ", 1)[0]
+
+    inline_fits_all = len(cleaned) <= remaining
+    inline_clean = remaining > 0 and (
+        inline_fits_all
+        or (
+            remaining >= _MIN_INLINE_TURN_CHARS
+            and (remaining >= len(first_token) or len(first_token) > width)
+        )
+    )
+
+    if inline_clean:
+        lines = _wrap_preserving_words(cleaned, width=width, initial_indent=first_prefix)
+        if len(lines) <= 1:
+            return lines or [header_line[:width]], 0
+        first_inline = lines[0][len(first_prefix) :].strip()
+        if len(first_inline) > 2 and not (len(first_prefix) > indent + 20 and len(first_inline) < _MIN_INLINE_TURN_CHARS):
+            return lines, 0
+
+    if len(header_line) <= width:
+        header_lines = [header_line]
+    elif " " not in prefix_body and len(prefix_body) <= width:
+        header_lines = [(" " * (width - len(prefix_body))) + prefix_body]
+    else:
+        safe_sub_indent = " " * min(indent, max(2, width // 4))
+        safe_init_indent = header_indent if len(header_indent) < width - 8 else ""
+        header_lines = _wrap_preserving_words(
+            prefix_body,
+            width=width,
+            initial_indent=safe_init_indent,
+            subsequent_indent=safe_sub_indent,
+        )
+
+    body_lines = _wrap_preserving_words(cleaned, width=width)
+    return header_lines + body_lines, len(header_lines)
+
+
 def _wrap_speaker_turn(
     label: str,
     text: str,
@@ -146,26 +268,15 @@ def _wrap_speaker_turn(
     Line 1: <indent spaces><LABEL>:  <text...>
     Lines 2+: flush left at column 0 inside the transcript frame.
     """
-    cleaned = re.sub(r"\s+", " ", text).strip()
-    if not cleaned:
-        cleaned = "(Unintelligible.)"
-
-    prefix_parts: list[str] = []
-    if repeat_label:
-        prefix_parts.append(f"{label}:")
-    if timestamp_prefix:
-        prefix_parts.append(timestamp_prefix)
-
-    first_prefix = (" " * indent) + ("  ".join(prefix_parts) + "  " if prefix_parts else "")
-    wrapped = textwrap.wrap(
-        cleaned,
+    lines, _ = _wrap_speaker_turn_with_header_count(
+        label,
+        text,
         width=width,
-        initial_indent=first_prefix,
-        subsequent_indent="",
-        break_long_words=True,
-        break_on_hyphens=True,
+        indent=indent,
+        repeat_label=repeat_label,
+        timestamp_prefix=timestamp_prefix,
     )
-    return wrapped or [first_prefix.rstrip()]
+    return lines
 
 
 def _build_body_pages(
@@ -214,7 +325,7 @@ def _build_body_pages(
             # Keep court-reporter conventions clean; only note simultaneous colloquy when overlap flagged
             pass
 
-        wrapped = _wrap_speaker_turn(
+        wrapped, header_line_count = _wrap_speaker_turn_with_header_count(
             label,
             text,
             width=width,
@@ -222,8 +333,8 @@ def _build_body_pages(
             repeat_label=not same_speaker_cont,
             timestamp_prefix=ts_prefix,
         )
-        for line in wrapped:
-            body_lines.append((line, True))
+        for line_idx_in_turn, line in enumerate(wrapped):
+            body_lines.append((line, line_idx_in_turn >= header_line_count))
 
         prev_label = label
         prev_end = end
@@ -246,7 +357,7 @@ def _build_body_pages(
             page_lines.append(text_line)
             if indexable:
                 # Strip leading speaker label before indexing words so speaker tags don't flood index
-                body_part = re.sub(r"^\s+[A-Z0-9 .()'/-]+:\s*", "", text_line)
+                body_part = re.sub(r"^\s+[A-Z0-9 .()\[\]'/&,-]+:\s*(?:\[\d{2}:\d{2}:\d{2}\]\s*)?", "", text_line)
                 for tok in re.findall(r"[A-Za-z][A-Za-z'-]{2,}", body_part):
                     low = tok.lower().strip("'-")
                     if len(low) < 4 or low in STOPWORDS:
