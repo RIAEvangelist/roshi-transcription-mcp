@@ -17,6 +17,13 @@ from typing import Any
 
 from .court_formatter import TranscriptMetadata, render_all_formats, resolve_attribution_summary
 from .engine import format_hms, run_transcription_pipeline
+from .translator import (
+    apply_translation_to_turns,
+    load_translation_artifact,
+    normalize_language_code,
+    save_translation_artifact,
+    translate_turns,
+)
 from .runtime import MissingDependenciesError, RuntimeEnvironment, check_readiness, find_ffmpeg_pair, inspect_runtime
 from .speaker_id import (
     extract_case_metadata,
@@ -915,6 +922,8 @@ class JobManager:
         stem: str | None = None,
         metadata: dict[str, Any] | None = None,
         label_style: str | None = None,
+        target_language: str | None = None,
+        bilingual_mode: str | None = None,
     ) -> dict[str, Any]:
         jdir = self._resolve_job_dir(job_id_or_path)
         job_meta = json.loads((jdir / "job.json").read_text(encoding="utf-8"))
@@ -925,9 +934,24 @@ class JobManager:
         if metadata:
             merged_meta.update({k: v for k, v in metadata.items() if v is not None})
 
+        effective_bilingual = str(bilingual_mode or merged_meta.get("bilingual_mode") or "source_only").strip().lower()
+        effective_lang = str(target_language or merged_meta.get("target_language") or "").strip() or None
+        render_turns = turns
+        if effective_lang:
+            tr_art = load_translation_artifact(jdir, effective_lang)
+            if tr_art and tr_art.get("turn_translations"):
+                if effective_bilingual == "source_only":
+                    effective_bilingual = "bilingual"
+                render_turns = apply_translation_to_turns(turns, tr_art, bilingual_mode=effective_bilingual)
+                merged_meta.setdefault("translated_to", tr_art.get("target_language_name") or effective_lang)
+                merged_meta.setdefault("translated_by", tr_art.get("translated_by"))
+                merged_meta.setdefault("source_language", tr_art.get("source_language"))
+                merged_meta["bilingual_mode"] = effective_bilingual
+
         src_stem = Path(str((job_meta.get("probe") or {}).get("path") or job_meta["job_id"])).stem
         out_dir = Path(output_dir).expanduser().resolve() if output_dir else (jdir / "output")
-        out_stem = _slugify(stem or src_stem)
+        default_stem = f"{src_stem}_{normalize_language_code(effective_lang)[0]}" if effective_lang else src_stem
+        out_stem = _slugify(stem or default_stem)
 
         style = label_style or merged_meta.get("label_style") or job_meta.get("label_style") or "court_standard"
         default_lines = 28 if merged_meta.get("court_name") else 25
@@ -955,6 +979,8 @@ class JobManager:
                 Path(str((job_meta.get("probe") or {}).get("path") or job_meta["job_id"])),
                 merged_meta,
             ),
+            source_language=merged_meta.get("source_language"),
+            bilingual_mode=effective_bilingual,
             transcribed_by=merged_meta.get("transcribed_by"),
             translated_to=merged_meta.get("translated_to"),
             translated_by=merged_meta.get("translated_by"),
@@ -978,7 +1004,7 @@ class JobManager:
         )
 
         render_res = render_all_formats(
-            turns,
+            render_turns,
             speaker_map,
             job_meta,
             tm,
@@ -990,6 +1016,105 @@ class JobManager:
         job_meta["metadata"] = merged_meta
         job_meta["attribution"] = render_res.get("attribution") or resolve_attribution_summary(tm)
         job_meta["label_style"] = style
-        job_meta["rendered_files"] = render_res["files"]
+        if effective_lang:
+            job_meta.setdefault("translated_rendered_files", {})[normalize_language_code(effective_lang)[0]] = render_res["files"]
+        else:
+            job_meta["rendered_files"] = render_res["files"]
         _atomic_write_json(jdir / "job.json", job_meta)
         return render_res
+
+    def translate_job(
+        self,
+        job_id_or_path: str,
+        target_language: str,
+        *,
+        source_language: str = "auto",
+        bilingual_mode: str = "bilingual",
+        translations: dict[str, str] | list[str] | None = None,
+        translated_by: str | None = None,
+        reviewer_name: str | None = None,
+        reviewer_license: str | None = None,
+        review_status: str | None = None,
+        formats: list[str] | None = None,
+        output_dir: str | None = None,
+        stem: str | None = None,
+        label_style: str | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Translate a saved job non-destructively (preserving `turns.json`) and render bilingual/translated documents."""
+        jdir = self._resolve_job_dir(job_id_or_path)
+        job_meta = json.loads((jdir / "job.json").read_text(encoding="utf-8"))
+        turns = json.loads((jdir / "turns.json").read_text(encoding="utf-8"))
+
+        tr_res = translate_turns(
+            turns,
+            target_language,
+            source_language=source_language,
+            translations=translations,
+            translated_by=translated_by,
+        )
+        if tr_res.get("status") != "ok":
+            return {"job_id": job_meta.get("job_id"), **tr_res}
+
+        art_path = save_translation_artifact(jdir, tr_res)
+        code = tr_res["target_language"]
+        name = tr_res["target_language_name"]
+
+        merged_override = dict(metadata or {})
+        merged_override.update(
+            {
+                "translated_to": name,
+                "translated_by": tr_res.get("translated_by"),
+                "source_language": tr_res.get("source_language"),
+                "bilingual_mode": bilingual_mode,
+            }
+        )
+        if reviewer_name is not None:
+            merged_override["reviewer_name"] = reviewer_name
+        if reviewer_license is not None:
+            merged_override["reviewer_license"] = reviewer_license
+        if review_status is not None:
+            merged_override["review_status"] = review_status
+        elif not merged_override.get("reviewer_name"):
+            merged_override["review_status"] = "draft_unofficial"
+
+        render_summary = self.render_job(
+            str(jdir),
+            formats=formats or ["pdf", "docx", "md", "txt", "timestamped_md", "srt", "vtt"],
+            output_dir=output_dir,
+            stem=stem,
+            metadata=merged_override,
+            label_style=label_style,
+            target_language=code,
+            bilingual_mode=bilingual_mode,
+        )
+
+        refreshed = json.loads((jdir / "job.json").read_text(encoding="utf-8"))
+        refreshed.setdefault("translations", {})[code] = {
+            "target_language": code,
+            "target_language_name": name,
+            "rtl": tr_res["rtl"],
+            "provider": tr_res["provider"],
+            "model": tr_res.get("model"),
+            "translated_utc": tr_res["translated_utc"],
+            "artifact_path": str(art_path),
+            "files": render_summary.get("files") or {},
+        }
+        _atomic_write_json(jdir / "job.json", refreshed)
+
+        return {
+            "status": "ok",
+            "job_id": refreshed.get("job_id"),
+            "target_language": code,
+            "target_language_name": name,
+            "rtl": tr_res["rtl"],
+            "bilingual_mode": bilingual_mode,
+            "provider": tr_res["provider"],
+            "model": tr_res.get("model"),
+            "turn_count": tr_res["turn_count"],
+            "translated_count": tr_res["translated_count"],
+            "artifact_path": str(art_path),
+            "attribution": render_summary.get("attribution"),
+            "files": render_summary.get("files"),
+            "warnings": render_summary.get("warnings"),
+        }

@@ -64,6 +64,8 @@ class TranscriptMetadata:
     session: str | None = None
     prepared_by: str = "Roshi's Transcription MCP (Local GPU)"
     source_kind: str = "universal_audio"
+    source_language: str | None = None
+    bilingual_mode: str = "source_only"  # source_only, bilingual, translated_only
     transcribed_by: str | None = None
     translated_to: str | None = None
     translated_by: str | None = None
@@ -133,6 +135,8 @@ def resolve_attribution_summary(meta: TranscriptMetadata) -> dict[str, Any]:
 
     return {
         "source_kind": (meta.source_kind or "universal_audio").strip() or "universal_audio",
+        "source_language": (meta.source_language or "").strip() or None,
+        "bilingual_mode": (meta.bilingual_mode or "source_only").strip().lower(),
         "prepared_by": prepared_by,
         "transcribed_by": transcribed_by or prepared_by,
         "transcribed_by_explicit": transcribed_by,
@@ -408,6 +412,20 @@ def _build_body_pages(
         for line_idx_in_turn, line in enumerate(wrapped):
             body_lines.append((line, line_idx_in_turn >= header_line_count))
 
+        if (meta.bilingual_mode or "").strip().lower() == "bilingual":
+            tr_txt = re.sub(r"\s+", " ", str(t.get("translated_text") or "")).strip()
+            if tr_txt:
+                tr_tag = str(t.get("target_language") or meta.translated_to or "TR").strip().upper()[:8]
+                tr_prefix = f"  [{tr_tag}] "
+                tr_sub = " " * min(indent, len(tr_prefix))
+                for tr_line in _wrap_preserving_words(
+                    tr_txt,
+                    width=width,
+                    initial_indent=tr_prefix,
+                    subsequent_indent=tr_sub,
+                ):
+                    body_lines.append((tr_line, True))
+
         prev_label = label
         prev_end = end
 
@@ -429,8 +447,8 @@ def _build_body_pages(
             page_lines.append(text_line)
             if indexable:
                 # Strip leading speaker label before indexing words so speaker tags don't flood index
-                body_part = re.sub(r"^\s+[A-Z0-9 .()\[\]'/&,-]+:\s*(?:\[\d{2}:\d{2}:\d{2}\]\s*)?", "", text_line)
-                for tok in re.findall(r"[A-Za-z][A-Za-z'-]{2,}", body_part):
+                body_part = re.sub(r"^\s+(?:\[[A-Z0-9_-]{2,8}\]\s+|[A-Z0-9 .()\[\]'/&,-]+:\s*(?:\[\d{2}:\d{2}:\d{2}\]\s*)?)", "", text_line)
+                for tok in re.findall(r"[^\W\d_][^\W\d_'-]{2,}", body_part, re.UNICODE):
                     low = tok.lower().strip("'-")
                     if len(low) < 4 or low in STOPWORDS:
                         continue
@@ -557,6 +575,8 @@ def _build_cover_page(
         footer_lines.append(f"Transcribed By: {attr['transcribed_by_explicit']}"[:width])
     if attr["translated_to"] or attr["translated_by"]:
         tr_txt = " / ".join(p for p in [attr["translated_to"], attr["translated_by"]] if p)
+        if attr.get("bilingual_mode") and attr["bilingual_mode"] != "source_only":
+            tr_txt = f"{tr_txt} ({attr['bilingual_mode']})"
         footer_lines.append(f"Translation:  {tr_txt}"[:width])
     if attr["reviewer_display"]:
         footer_lines.append(f"Reviewer:     {attr['reviewer_display']}"[:width])
@@ -711,6 +731,8 @@ def _build_provenance_page(
         add_wrapped(f"Transcribed By: {attr['transcribed_by_explicit']}")
     if attr["translated_to"] or attr["translated_by"]:
         tr_txt = " / ".join(p for p in [attr["translated_to"], attr["translated_by"]] if p)
+        if attr.get("bilingual_mode") and attr["bilingual_mode"] != "source_only":
+            tr_txt = f"{tr_txt} ({attr['bilingual_mode']})"
         add_wrapped(f"Translation: {tr_txt}")
     if attr["reviewer_display"]:
         add_wrapped(f"Reviewer: {attr['reviewer_display']}")
@@ -804,16 +826,113 @@ def paginate_court_transcript(
     return all_pages, word_index
 
 
+def _resolve_pdf_fonts() -> dict[str, str]:
+    """Register Unicode-capable TrueType fonts for ReportLab with safe Type-1 fallback."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    registered = set(pdfmetrics.getRegisteredFontNames())
+    resolved = {
+        "mono": "Courier",
+        "sans": "Helvetica",
+        "sans_bold": "Helvetica-Bold",
+        "cjk": "",
+        "indic": "",
+        "arabic": "",
+    }
+
+    candidates = (
+        ("mono", "RoshiCourtMono", [
+            (r"C:\Windows\Fonts\cour.ttf", None),
+            (r"C:\Windows\Fonts\consola.ttf", None),
+            ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", None),
+            ("/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf", None),
+            ("/System/Library/Fonts/Supplemental/Courier New.ttf", None),
+        ]),
+        ("sans", "RoshiCourtSans", [
+            (r"C:\Windows\Fonts\arial.ttf", None),
+            (r"C:\Windows\Fonts\segoeui.ttf", None),
+            ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", None),
+            ("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", None),
+            ("/System/Library/Fonts/Supplemental/Arial.ttf", None),
+        ]),
+        ("sans_bold", "RoshiCourtSansBold", [
+            (r"C:\Windows\Fonts\arialbd.ttf", None),
+            (r"C:\Windows\Fonts\segoeuib.ttf", None),
+            ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", None),
+            ("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", None),
+            ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", None),
+        ]),
+        ("cjk", "RoshiCourtCJK", [
+            (r"C:\Windows\Fonts\malgun.ttf", None),
+            (r"C:\Windows\Fonts\simsun.ttc", 0),
+        ]),
+        ("indic", "RoshiCourtIndic", [
+            (r"C:\Windows\Fonts\Nirmala.ttc", 0),
+        ]),
+        ("arabic", "RoshiCourtArabic", [
+            (r"C:\Windows\Fonts\arial.ttf", None),
+            (r"C:\Windows\Fonts\segoeui.ttf", None),
+            ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", None),
+        ]),
+    )
+    for role, reg_name, paths in candidates:
+        if reg_name in registered:
+            resolved[role] = reg_name
+            continue
+        for font_path, sub_idx in paths:
+            fp = Path(font_path)
+            if not fp.is_file():
+                continue
+            try:
+                kwargs = {"subfontIndex": sub_idx} if sub_idx is not None else {}
+                pdfmetrics.registerFont(TTFont(reg_name, str(fp), **kwargs))
+                resolved[role] = reg_name
+                break
+            except Exception:
+                continue
+    return resolved
+
+
+def _prepare_pdf_line(text: str) -> str:
+    """Apply optional RTL visual ordering for Arabic/Hebrew runs when rendering PDFs."""
+    if not text or not re.search(r"[\u0590-\u08FF]", text):
+        return text
+    try:
+        from bidi.algorithm import get_display  # type: ignore[import-not-found]
+
+        try:
+            import arabic_reshaper  # type: ignore[import-not-found]
+
+            text = arabic_reshaper.reshape(text)
+        except Exception:
+            pass
+        return str(get_display(text))
+    except Exception:
+        return text
+
+
+def _pick_pdf_body_font(text: str, fonts: dict[str, str]) -> str:
+    if re.search(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]", text) and fonts.get("arabic"):
+        return fonts["arabic"]
+    if re.search(r"[\u0900-\u097F]", text) and fonts.get("indic"):
+        return fonts["indic"]
+    if re.search(r"[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]", text) and fonts.get("cjk"):
+        return fonts["cjk"]
+    return fonts["mono"]
+
+
 def render_court_pdf(
     pages: list[TranscriptPage],
     meta: TranscriptMetadata,
     output_pdf: Path,
 ) -> Path:
-    """Render an authentic California court-reporter style PDF using ReportLab."""
+    """Render an authentic California court-reporter style PDF using ReportLab with Unicode TTF support."""
     from reportlab.lib.colors import HexColor, black, white
     from reportlab.lib.pagesizes import letter
     from reportlab.pdfgen import canvas
 
+    fonts = _resolve_pdf_fonts()
     output_pdf.parent.mkdir(parents=True, exist_ok=True)
     c = canvas.Canvas(str(output_pdf), pagesize=letter)
     page_w, page_h = letter  # 612 x 792 pt
@@ -844,13 +963,13 @@ def render_court_pdf(
     for pg in pages:
         # Running Header (above box)
         c.setFillColor(black)
-        c.setFont("Helvetica-Bold", 9.0)
-        c.drawString(box_left, box_top + 22, header_left_1)
+        c.setFont(fonts["sans_bold"], 9.0)
+        c.drawString(box_left, box_top + 22, _prepare_pdf_line(header_left_1))
         if header_left_2:
-            c.setFont("Helvetica", 8.5)
-            c.drawString(box_left, box_top + 10, header_left_2)
-        c.setFont("Helvetica", 9.0)
-        c.drawCentredString((box_left + box_right) / 2.0, box_top + 10, header_date)
+            c.setFont(fonts["sans"], 8.5)
+            c.drawString(box_left, box_top + 10, _prepare_pdf_line(header_left_2))
+        c.setFont(fonts["sans"], 9.0)
+        c.drawCentredString((box_left + box_right) / 2.0, box_top + 10, _prepare_pdf_line(header_date))
         c.drawRightString(box_right, box_top + 10, f"Page {pg.page_number}")
 
         # Outer court-reporter box border
@@ -867,7 +986,7 @@ def render_court_pdf(
             c.setFillColor(HexColor("#1E3A5F"))
             c.roundRect(pill_x, pill_y, pill_w, pill_h, 5.0, stroke=0, fill=1)
             c.setFillColor(white)
-            c.setFont("Helvetica-Bold", 8.0)
+            c.setFont(fonts["sans_bold"], 8.0)
             parts = banner_txt.upper().split(" ", 1)
             if len(parts) == 2:
                 c.drawCentredString(pill_x + pill_w / 2.0, pill_y + 14.5, parts[0][:24])
@@ -881,16 +1000,17 @@ def render_court_pdf(
         for idx, line in enumerate(pg.lines[:lpp]):
             y = first_baseline - idx * line_step
             if pg.show_line_numbers:
-                c.setFont("Courier", 10.5)
+                c.setFont(fonts["mono"], 10.5)
                 c.drawRightString(num_x, y, str(idx + 1))
             if line:
-                c.setFont("Courier", font_size)
-                c.drawString(text_x, y, line)
+                line_font = _pick_pdf_body_font(line, fonts)
+                c.setFont(line_font, font_size)
+                c.drawString(text_x, y, _prepare_pdf_line(line))
 
         # Running Footer (below box)
-        c.setFont("Helvetica", 8.0)
-        c.drawCentredString((box_left + box_right) / 2.0, box_bottom - 16, footer_center_1[:72])
-        c.drawCentredString((box_left + box_right) / 2.0, box_bottom - 26, footer_center_2[:72])
+        c.setFont(fonts["sans"], 8.0)
+        c.drawCentredString((box_left + box_right) / 2.0, box_bottom - 16, _prepare_pdf_line(footer_center_1[:72]))
+        c.drawCentredString((box_left + box_right) / 2.0, box_bottom - 26, _prepare_pdf_line(footer_center_2[:72]))
         c.drawRightString(box_right, box_bottom - 26, footer_right)
 
         c.showPage()
@@ -1096,6 +1216,9 @@ def render_timestamped_markdown(
         out.append(f"**{start_s}–{end_s} — {heading_speaker}** `{t.get('turn_id')}`{flag}")
         out.append("")
         out.append(str(t.get("text") or "").strip())
+        if (meta.bilingual_mode or "").strip().lower() == "bilingual" and t.get("translated_text"):
+            tr_tag = str(t.get("target_language") or meta.translated_to or "TR").strip().upper()
+            out.append(f"> **[{tr_tag}]** {str(t['translated_text']).strip()}")
         if t.get("alternatives"):
             out.append("")
             for alt in t["alternatives"][:2]:
@@ -1134,6 +1257,9 @@ def render_subtitles(
         start = float(t.get("start", 0.0))
         end = max(start + 0.1, float(t.get("end", start + 0.1)))
         text = f"{label}: {str(t.get('text') or '').strip()}"
+        if (meta.bilingual_mode or "").strip().lower() == "bilingual" and t.get("translated_text"):
+            tr_tag = str(t.get("target_language") or meta.translated_to or "TR").strip().upper()
+            text += f"\n[{tr_tag}] {str(t['translated_text']).strip()}"
 
         srt_lines.extend([str(idx), f"{_srt_time(start)} --> {_srt_time(end)}", text, ""])
         vtt_lines.extend([f"{_vtt_time(start)} --> {_vtt_time(end)}", text, ""])

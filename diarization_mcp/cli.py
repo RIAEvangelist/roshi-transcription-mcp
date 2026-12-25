@@ -133,6 +133,22 @@ def main(argv: list[str] | None = None) -> int:
     p_render.add_argument("--no-provenance", action="store_true", help="Omit the end provenance page")
     p_render.add_argument("--no-system-specs", action="store_true", help="Omit GPU/CPU/OS specs")
     p_render.add_argument("--no-model-details", action="store_true", help="Omit model pass details")
+    p_render.add_argument("--target-language", default=None, help="Saved translation language code to render")
+    p_render.add_argument("--bilingual-mode", choices=["source_only", "bilingual", "translated_only"], default=None)
+
+    p_tr = sub.add_parser("translate", help="Translate a saved job non-destructively and render bilingual/translated documents.")
+    p_tr.add_argument("job_id", help="Job ID or job folder path")
+    p_tr.add_argument("--to", dest="target_language", required=True, help="Target language code or name (e.g. es, fr, zh, ar)")
+    p_tr.add_argument("--source-language", default="auto", help="Source language code (default auto)")
+    p_tr.add_argument("--bilingual-mode", choices=["source_only", "bilingual", "translated_only"], default="bilingual")
+    p_tr.add_argument("--translations-file", default=None, help="Optional JSON file mapping turn_id -> translated text")
+    p_tr.add_argument("--formats", nargs="+", default=["pdf", "docx", "md", "txt", "timestamped_md", "srt", "vtt"])
+    p_tr.add_argument("--translated-by", default=None)
+    p_tr.add_argument("--reviewer-name", default=None)
+    p_tr.add_argument("--reviewer-license", default=None)
+    p_tr.add_argument("--review-status", choices=["draft_unofficial", "csr_reviewed", "translator_reviewed_official"], default=None)
+    p_tr.add_argument("--output-dir", default=None)
+    p_tr.add_argument("--stem", default=None)
 
     p_clip = sub.add_parser("clip", help="Extract playable audio clip(s) for unsure speakers, a cluster, or a turn.")
     p_clip.add_argument("job_id", help="Job ID or job folder path")
@@ -397,9 +413,34 @@ def main(argv: list[str] | None = None) -> int:
             formats=args.formats,
             label_style=args.label_style,
             metadata=meta or None,
+            target_language=args.target_language,
+            bilingual_mode=args.bilingual_mode,
         )
         _print_json(res)
         return 0
+
+    if args.command == "translate":
+        sup_tr = None
+        if args.translations_file:
+            from pathlib import Path as _P
+
+            sup_tr = json.loads(_P(args.translations_file).expanduser().read_text(encoding="utf-8"))
+        res = jm.translate_job(
+            args.job_id,
+            args.target_language,
+            source_language=args.source_language,
+            bilingual_mode=args.bilingual_mode,
+            translations=sup_tr,
+            translated_by=args.translated_by,
+            reviewer_name=args.reviewer_name,
+            reviewer_license=args.reviewer_license,
+            review_status=args.review_status,
+            formats=args.formats,
+            output_dir=args.output_dir,
+            stem=args.stem,
+        )
+        _print_json(res)
+        return 0 if res.get("status") == "ok" else 1
 
     if args.command == "clip":
         try:

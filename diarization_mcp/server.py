@@ -898,6 +898,8 @@ def render_court_transcript(
     reviewer_name: str | None = None,
     reviewer_license: str | None = None,
     review_status: str | None = None,
+    target_language: str | None = None,
+    bilingual_mode: str | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Generate court-reporter formatted output documents from a saved job without re-running ASR.
@@ -929,6 +931,57 @@ def render_court_transcript(
         output_dir=output_dir,
         stem=stem,
         metadata=merged or None,
+        label_style=label_style,
+        target_language=target_language,
+        bilingual_mode=bilingual_mode,
+    )
+
+
+@mcp.tool(
+    title="Translate Transcript & Render Multilingual Documents",
+    description=(
+        "Non-destructively translate a saved job's turns into a target language (e.g. es, fr, de, zh, ja, ko, "
+        "ar, pt, hi, vi, tl) using an active local LLM from Roshi Model Manager or supplied segment translations, "
+        "preserving raw `turns.json` untouched and rendering bilingual (`original + translation`) or translated-only "
+        "PDF, DOCX, TXT, MD, Timestamped MD, and SRT/VTT outputs with fail-closed unofficial-draft attribution."
+    ),
+    annotations=ToolAnnotations(
+        title="Translate Transcript & Render Multilingual Documents",
+        read_only_hint=False,
+        destructive_hint=False,
+        idempotent_hint=True,
+        open_world_hint=False,
+    ),
+)
+def translate_transcript(
+    job_id: str,
+    target_language: str,
+    source_language: str = "auto",
+    bilingual_mode: str = "bilingual",
+    translations: dict[str, str] | list[str] | None = None,
+    translated_by: str | None = None,
+    reviewer_name: str | None = None,
+    reviewer_license: str | None = None,
+    review_status: str | None = None,
+    formats: list[str] | None = None,
+    output_dir: str | None = None,
+    stem: str | None = None,
+    label_style: str | None = None,
+) -> dict[str, Any]:
+    """Translate a saved job and render bilingual or target-language court documents."""
+    return jobs.translate_job(
+        job_id,
+        target_language,
+        source_language=source_language,
+        bilingual_mode=bilingual_mode,
+        translations=translations,
+        translated_by=translated_by,
+        reviewer_name=reviewer_name,
+        reviewer_license=reviewer_license,
+        review_status=review_status,
+        formats=formats,
+        output_dir=output_dir,
+        stem=stem,
         label_style=label_style,
     )
 
