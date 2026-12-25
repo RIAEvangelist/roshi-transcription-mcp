@@ -256,14 +256,27 @@ Roshi's Transcription MCP runs over **`stdio`** by default in strict **`local_on
 
 ---
 
+## Accessibility & Internationalization (WAI-ARIA 1.2 + 10 Locales)
+
+The documentation site ([`site/app.js`](site/app.js)) and local hosting / LAN access UI ([`diarization_mcp/hosting.py`](diarization_mcp/hosting.py), [`diarization_mcp/lan_share.py`](diarization_mcp/lan_share.py)) include accessibility and localization support:
+
+- **WAI-ARIA 1.2 & Keyboard Ergonomics:** Skip-to-content landmarks, descriptive ARIA attributes, accessible navigation menus, and keyboard focus management across the docs pages and local web UI.
+- **10 Languages with RTL Support (`Intl.Locale`):** Browser auto-detection and switcher support for `en`, `es`, `fr`, `de`, `pt`, `ar` (RTL `dir="rtl"`), `zh`, `ja`, `hi`, and `vi`.
+
+---
+
 ## License &amp; Commercial SKUs
 
 - **Open Source License:** MIT License — see [LICENSE](LICENSE). Built by **RIAEvangelist (Roshi)**.
-- **Commercial Licensing &amp; Standalone SKUs (`standalone-roshi-transcription-mcp` / optional `bundle-csr-ftr-transcription`):** Runs 100% standalone across all audio, Recorder, and transcript inputs without bundling `roshi-ftr-mcp`. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+- **Commercial Licensing &amp; Standalone SKUs (`standalone-roshi-transcription-mcp` / optional `bundle-csr-ftr-transcription`):** Runs 100% standalone across all audio, Recorder, and transcript inputs without bundling `roshi-ftr-mcp`. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) and [https://roshi.thewizardnexus.com/](https://roshi.thewizardnexus.com/).
 
 <!-- ROSHI-ECOSYSTEM-INTEGRATION -->
 <!-- ROSHI-AGENT-BOARD-HERMES-V2 -->
 ## Roshi & TWiN Local MCP Ecosystem (`https://roshi.transcription.local`)
+
+- **The Wizard Nexus:** [https://thewizardnexus.com/](https://thewizardnexus.com/) · **Technology & Architecture:** [https://thewizardnexus.com/technology.html](https://thewizardnexus.com/technology.html)
+- **Roshi MCP Environment & Storefront (`standalone-roshi-transcription-mcp` & Commercial SKUs):** [https://roshi.thewizardnexus.com/](https://roshi.thewizardnexus.com/)
+- **Companion TWiN Platforms:** **Redress** ([https://redress.thewizardnexus.com/](https://redress.thewizardnexus.com/)) · **Sentinel** ([https://sentinel.thewizardnexus.com/](https://sentinel.thewizardnexus.com/)) · **PreCrisis** ([https://precrisis.ai/](https://precrisis.ai/))
 
 - **First-Class Open-Source & Local AI Support:** Works out of the box with **Hermes**, **OpenClaw**, **goose**, **Cline**, **Continue**, **VS Code / GitHub Copilot**, **Ollama / local open-source stacks**, **Antigravity**, **Codex**, and **Claude Code** via standard `stdio` MCP (`bootstrap_mcp.py`) with zero vendor lock-in.
 - **Canonical Local URL:** `https://roshi.transcription.local` (registered automatically via `roshi-server-manager-mcp`)
