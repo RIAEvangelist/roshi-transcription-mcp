@@ -63,6 +63,13 @@ class TranscriptMetadata:
     date: str | None = None
     session: str | None = None
     prepared_by: str = "Roshi's Transcription MCP (Local GPU)"
+    source_kind: str = "universal_audio"
+    transcribed_by: str | None = None
+    translated_to: str | None = None
+    translated_by: str | None = None
+    reviewer_name: str | None = None
+    reviewer_license: str | None = None
+    review_status: str = "draft_unofficial"
     status_banner: str = "AUTOMATED TRANSCRIPT"
     show_status_badge: bool = True
     lines_per_page: int = 28
@@ -75,6 +82,71 @@ class TranscriptMetadata:
     include_system_specs: bool = True
     include_model_details: bool = True
     appearances: list[dict[str, str]] = field(default_factory=list)
+
+
+_REVIEW_STATUSES = {"draft_unofficial", "csr_reviewed", "translator_reviewed_official"}
+
+
+def resolve_attribution_summary(meta: TranscriptMetadata) -> dict[str, Any]:
+    """Resolve configurable CSR/studio & translator-review attribution cleanly and fail closed.
+
+    Official/reviewed attribution NEVER fires without an explicit human `reviewer_name`;
+    otherwise status fails closed to `draft_unofficial` with an explicit UNOFFICIAL notice.
+    """
+    requested = str(meta.review_status or "draft_unofficial").strip().lower()
+    if requested not in _REVIEW_STATUSES:
+        requested = "draft_unofficial"
+
+    reviewer_name = (meta.reviewer_name or "").strip() or None
+    reviewer_license = (meta.reviewer_license or "").strip() or None
+    transcribed_by = (meta.transcribed_by or "").strip() or None
+    translated_to = (meta.translated_to or "").strip() or None
+    translated_by = (meta.translated_by or "").strip() or None
+    prepared_by = (meta.prepared_by or "").strip() or "Roshi's Transcription MCP (Local GPU)"
+
+    fail_closed_reason: str | None = None
+    if requested in {"csr_reviewed", "translator_reviewed_official"} and not reviewer_name:
+        effective_status = "draft_unofficial"
+        fail_closed_reason = (
+            "Human reviewer_name is required before claiming CSR or translator-reviewed status; "
+            "failing closed to unofficial automated draft."
+        )
+    else:
+        effective_status = requested
+
+    if fail_closed_reason:
+        effective_banner = (
+            "UNOFFICIAL TRANSLATION DRAFT" if (translated_to or translated_by) else "UNOFFICIAL AUTOMATED TRANSCRIPT"
+        )
+    else:
+        effective_banner = (meta.status_banner or "AUTOMATED TRANSCRIPT").strip() or "AUTOMATED TRANSCRIPT"
+
+    rev_parts = [p for p in [reviewer_name, reviewer_license] if p]
+    reviewer_display = " — ".join(rev_parts) if rev_parts else None
+    if effective_status == "translator_reviewed_official" and reviewer_display:
+        lang_suffix = f" ({translated_to})" if translated_to else ""
+        review_label = f"Translator-Reviewed{lang_suffix}: {reviewer_display}"
+    elif effective_status == "csr_reviewed" and reviewer_display:
+        review_label = f"CSR-Reviewed: {reviewer_display}"
+    else:
+        review_label = "Unofficial Automated Draft — Requires Human CSR / Translator Review"
+
+    return {
+        "source_kind": (meta.source_kind or "universal_audio").strip() or "universal_audio",
+        "prepared_by": prepared_by,
+        "transcribed_by": transcribed_by or prepared_by,
+        "transcribed_by_explicit": transcribed_by,
+        "translated_to": translated_to,
+        "translated_by": translated_by,
+        "reviewer_name": reviewer_name,
+        "reviewer_license": reviewer_license,
+        "reviewer_display": reviewer_display,
+        "requested_review_status": requested,
+        "effective_review_status": effective_status,
+        "effective_status_banner": effective_banner,
+        "review_label": review_label,
+        "fail_closed_reason": fail_closed_reason,
+    }
 
 
 @dataclass
@@ -478,11 +550,17 @@ def _build_cover_page(
             for wline in textwrap.wrap(entry, width=width - 2):
                 lines.append(f"  {wline}")
 
-    # Place Prepared By near bottom
-    footer_lines = [
-        f"Prepared By:  {meta.prepared_by}"[:width],
-        f"Source File:  {source_name}"[:width],
-    ]
+    attr = resolve_attribution_summary(meta)
+    # Place Prepared By / Attribution near bottom
+    footer_lines = [f"Prepared By:  {attr['prepared_by']}"[:width]]
+    if attr["transcribed_by_explicit"] and attr["transcribed_by_explicit"] != attr["prepared_by"]:
+        footer_lines.append(f"Transcribed By: {attr['transcribed_by_explicit']}"[:width])
+    if attr["translated_to"] or attr["translated_by"]:
+        tr_txt = " / ".join(p for p in [attr["translated_to"], attr["translated_by"]] if p)
+        footer_lines.append(f"Translation:  {tr_txt}"[:width])
+    if attr["reviewer_display"]:
+        footer_lines.append(f"Reviewer:     {attr['reviewer_display']}"[:width])
+    footer_lines.append(f"Source File:  {source_name}"[:width])
     max_top = max(0, lpp - len(footer_lines) - 1)
     lines = lines[:max_top]
     while len(lines) < max_top:
@@ -622,9 +700,21 @@ def _build_provenance_page(
             if len(lines) < lpp:
                 lines.append(wl)
 
-    if meta.status_banner:
-        add_wrapped(f"Status: {meta.status_banner}.")
-    add_wrapped(f"Prepared By: {meta.prepared_by}")
+    attr = resolve_attribution_summary(meta)
+    if attr["effective_status_banner"]:
+        add_wrapped(f"Status: {attr['effective_status_banner']}.")
+    add_wrapped(f"Review Status: {attr['review_label']}")
+    if attr["fail_closed_reason"]:
+        add_wrapped(f"Notice: {attr['fail_closed_reason']}")
+    add_wrapped(f"Prepared By: {attr['prepared_by']}")
+    if attr["transcribed_by_explicit"]:
+        add_wrapped(f"Transcribed By: {attr['transcribed_by_explicit']}")
+    if attr["translated_to"] or attr["translated_by"]:
+        tr_txt = " / ".join(p for p in [attr["translated_to"], attr["translated_by"]] if p)
+        add_wrapped(f"Translation: {tr_txt}")
+    if attr["reviewer_display"]:
+        add_wrapped(f"Reviewer: {attr['reviewer_display']}")
+    add_wrapped(f"Source Kind: {attr['source_kind']}")
     lines.append("")
     add_wrapped(f"Source File: {Path(str(probe.get('path', 'unknown'))).name}")
     if probe.get("sha256"):
@@ -769,7 +859,8 @@ def render_court_pdf(
         c.rect(box_left, box_bottom, box_right - box_left, box_top - box_bottom)
 
         # Optional status pill on cover page (disabled by default for clean court layout)
-        if pg.kind == "cover" and meta.show_status_badge and meta.status_banner:
+        banner_txt = resolve_attribution_summary(meta)["effective_status_banner"]
+        if pg.kind == "cover" and meta.show_status_badge and banner_txt:
             pill_w, pill_h = 158.0, 26.0
             pill_x = box_right - pill_w - 18.0
             pill_y = box_top - 384.0
@@ -777,7 +868,7 @@ def render_court_pdf(
             c.roundRect(pill_x, pill_y, pill_w, pill_h, 5.0, stroke=0, fill=1)
             c.setFillColor(white)
             c.setFont("Helvetica-Bold", 8.0)
-            parts = meta.status_banner.upper().split(" ", 1)
+            parts = banner_txt.upper().split(" ", 1)
             if len(parts) == 2:
                 c.drawCentredString(pill_x + pill_w / 2.0, pill_y + 14.5, parts[0][:24])
                 c.drawCentredString(pill_x + pill_w / 2.0, pill_y + 5.0, parts[1][:24])
@@ -838,9 +929,13 @@ def render_court_docx(
     hdr_run.font.name = "Courier New"
     hdr_run.font.size = Pt(9)
 
+    attr = resolve_attribution_summary(meta)
     ftr = section.footer.paragraphs[0]
     ftr.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    ftr_run = ftr.add_run(f"{meta.court_name or meta.prepared_by}  —  {meta.status_banner}")
+    ftr_parts = [meta.court_name or attr["transcribed_by"], attr["effective_status_banner"]]
+    if attr["reviewer_display"] and attr["effective_review_status"] != "draft_unofficial":
+        ftr_parts.append(attr["review_label"])
+    ftr_run = ftr.add_run("  —  ".join(ftr_parts))
     ftr_run.font.name = "Courier New"
     ftr_run.font.size = Pt(8.5)
 
@@ -907,15 +1002,27 @@ def render_court_markdown(
     """Render page-by-page line-numbered Markdown matching the court-reporter transcript MD convention."""
     output_md.parent.mkdir(parents=True, exist_ok=True)
     header_title = (meta.case_name or meta.title).upper()
+    attr = resolve_attribution_summary(meta)
     out: list[str] = [
         f"# {meta.title}",
         "",
-        f"- **Status**: {meta.status_banner}",
+        f"- **Status**: {attr['effective_status_banner']}",
+        f"- **Review Status**: {attr['review_label']}",
         f"- **Case / Subject**: {meta.case_name or meta.title}" + (f" (`{meta.case_number}`)" if meta.case_number else ""),
         f"- **Pages**: {len(pages)} ({meta.lines_per_page} lines/page)",
-        f"- **Prepared By**: {meta.prepared_by}",
-        "",
+        f"- **Prepared By**: {attr['prepared_by']}",
+        f"- **Source Kind**: `{attr['source_kind']}`",
     ]
+    if attr["transcribed_by_explicit"]:
+        out.append(f"- **Transcribed By**: {attr['transcribed_by_explicit']}")
+    if attr["translated_to"] or attr["translated_by"]:
+        tr_txt = " / ".join(p for p in [attr["translated_to"], attr["translated_by"]] if p)
+        out.append(f"- **Translation**: {tr_txt}")
+    if attr["reviewer_display"]:
+        out.append(f"- **Reviewer**: {attr['reviewer_display']}")
+    if attr["fail_closed_reason"]:
+        out.append(f"- **Notice**: {attr['fail_closed_reason']}")
+    out.append("")
     for pg in pages:
         out.append(f"## Page {pg.page_number}")
         out.append("")
@@ -945,20 +1052,32 @@ def render_timestamped_markdown(
     """Render elapsed-timestamp review Markdown modeled on FTR TRANSCRIPT_REV07.md."""
     output_md.parent.mkdir(parents=True, exist_ok=True)
     probe = job_meta.get("probe") or {}
+    attr = resolve_attribution_summary(meta)
     out: list[str] = [
         f"# {meta.title} — Timestamped Review Transcript",
         "",
-        f"Prepared by {meta.prepared_by}. **{meta.status_banner}.**",
+        f"Prepared by {attr['prepared_by']}. **{attr['effective_status_banner']}.** ({attr['review_label']})",
         "",
-        f"- **Source**: `{probe.get('path', 'unknown')}`",
+        f"- **Source**: `{probe.get('path', 'unknown')}` (`{attr['source_kind']}`)",
         f"- **Duration**: `{format_elapsed(float(probe.get('duration_seconds') or 0.0))}`",
         f"- **Profile**: `{job_meta.get('profile', 'unknown')}` (primary: `{job_meta.get('primary_pass', 'unknown')}`)",
+    ]
+    if attr["transcribed_by_explicit"]:
+        out.append(f"- **Transcribed By**: {attr['transcribed_by_explicit']}")
+    if attr["translated_to"] or attr["translated_by"]:
+        tr_txt = " / ".join(p for p in [attr["translated_to"], attr["translated_by"]] if p)
+        out.append(f"- **Translation**: {tr_txt}")
+    if attr["reviewer_display"]:
+        out.append(f"- **Reviewer**: {attr['reviewer_display']}")
+    if attr["fail_closed_reason"]:
+        out.append(f"- **Notice**: {attr['fail_closed_reason']}")
+    out.extend([
         "",
         "## Identified Speakers",
         "",
         "| Cluster | Court Label | Name | Title / Role | Confidence |",
         "|---|---|---|---|---|",
-    ]
+    ])
     for cid, info in speaker_map.items():
         warn = " (mixed warning)" if info.get("mixed_cluster_warning") else ""
         out.append(
@@ -1086,6 +1205,7 @@ def render_all_formats(
         "page_count": len(pages),
         "lines_per_page": meta.lines_per_page,
         "indexed_words": len(word_index),
+        "attribution": resolve_attribution_summary(meta),
         "files": files,
         "warnings": warnings,
     }

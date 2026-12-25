@@ -15,7 +15,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from .court_formatter import TranscriptMetadata, render_all_formats
+from .court_formatter import TranscriptMetadata, render_all_formats, resolve_attribution_summary
 from .engine import format_hms, run_transcription_pipeline
 from .runtime import MissingDependenciesError, RuntimeEnvironment, check_readiness, find_ffmpeg_pair, inspect_runtime
 from .speaker_id import (
@@ -68,6 +68,21 @@ def _open_in_default_player(file_path: Path) -> tuple[bool, str | None]:
         return True, None
     except Exception as exc:
         return False, str(exc)
+def _infer_source_kind(src: Path, metadata: dict[str, Any] | None = None) -> str:
+    """Infer standalone universal input source_kind when not explicitly supplied."""
+    explicit = str((metadata or {}).get("source_kind") or "").strip()
+    if explicit:
+        return explicit
+    low = str(src).lower()
+    if ".trm" in low or "ftr" in low or "_channel_" in low:
+        return "ftr_export"
+    if "recorder" in low or src.suffix.lower() in {".m4a", ".aac"}:
+        return "google_recorder" if "recorder" in low else "universal_audio"
+    if src.suffix.lower() in {".txt", ".md", ".json", ".srt", ".vtt", ".docx"}:
+        return "document_transcript"
+    return "universal_audio"
+
+
 def _slugify(name: str) -> str:
     slug = re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("_")
     return slug[:64] or "recording"
@@ -211,6 +226,9 @@ class JobManager:
             if v is not None:
                 effective_meta[k] = v
                 auto_sources[k] = "user_supplied"
+        if "source_kind" not in effective_meta or not effective_meta.get("source_kind"):
+            effective_meta["source_kind"] = _infer_source_kind(src, metadata)
+            auto_sources["source_kind"] = "auto_inferred"
 
         created_utc = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         job_meta: dict[str, Any] = {
@@ -933,6 +951,16 @@ class JobManager:
             date=merged_meta.get("date"),
             session=merged_meta.get("session"),
             prepared_by=merged_meta.get("prepared_by") or "Roshi's Transcription MCP (Local GPU)",
+            source_kind=merged_meta.get("source_kind") or _infer_source_kind(
+                Path(str((job_meta.get("probe") or {}).get("path") or job_meta["job_id"])),
+                merged_meta,
+            ),
+            transcribed_by=merged_meta.get("transcribed_by"),
+            translated_to=merged_meta.get("translated_to"),
+            translated_by=merged_meta.get("translated_by"),
+            reviewer_name=merged_meta.get("reviewer_name"),
+            reviewer_license=merged_meta.get("reviewer_license"),
+            review_status=merged_meta.get("review_status") or "draft_unofficial",
             status_banner=str(merged_meta["status_banner"]) if "status_banner" in merged_meta else "AUTOMATED TRANSCRIPT",
             show_status_badge=bool(merged_meta.get("show_status_badge", True)) and bool(
                 (str(merged_meta["status_banner"]) if "status_banner" in merged_meta else "AUTOMATED TRANSCRIPT").strip()
@@ -960,6 +988,7 @@ class JobManager:
         )
 
         job_meta["metadata"] = merged_meta
+        job_meta["attribution"] = render_res.get("attribution") or resolve_attribution_summary(tm)
         job_meta["label_style"] = style
         job_meta["rendered_files"] = render_res["files"]
         _atomic_write_json(jdir / "job.json", job_meta)

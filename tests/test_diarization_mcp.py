@@ -672,6 +672,107 @@ class TestCorrectionsClipsAndMetadata(unittest.TestCase):
         pages_no_prov, _ = paginate_court_transcript(turns, smap, jmeta, meta_no_prov)
         self.assertFalse(any(p.kind == "provenance" for p in pages_no_prov))
 
+    def test_universal_attribution_and_translator_review_fail_closed(self) -> None:
+        from diarization_mcp.cli import main as cli_main
+        from diarization_mcp.court_formatter import resolve_attribution_summary
+
+        # Fail closed when official/translator review is requested without a named human reviewer
+        unverified = TranscriptMetadata(
+            source_kind="google_recorder",
+            prepared_by="Acoustic Desk Studio",
+            transcribed_by="Studio Operator A",
+            translated_to="Spanish",
+            translated_by="Studio Desk",
+            review_status="translator_reviewed_official",
+            reviewer_name=None,
+        )
+        res_unverified = resolve_attribution_summary(unverified)
+        self.assertEqual(res_unverified["effective_review_status"], "draft_unofficial")
+        self.assertEqual(res_unverified["effective_status_banner"], "UNOFFICIAL TRANSLATION DRAFT")
+        self.assertIsNotNone(res_unverified["fail_closed_reason"])
+
+        # Explicit human reviewer unlocks translator-reviewed attribution cleanly
+        verified = TranscriptMetadata(
+            source_kind="google_recorder",
+            prepared_by="Acoustic Desk Studio",
+            transcribed_by="Jane Doe, CSR No. 12345",
+            translated_to="Spanish",
+            translated_by="Certified Court Language Services",
+            reviewer_name="Maria Elena Perez",
+            reviewer_license="CA Court Interpreter #300412",
+            review_status="translator_reviewed_official",
+        )
+        res_verified = resolve_attribution_summary(verified)
+        self.assertEqual(res_verified["effective_review_status"], "translator_reviewed_official")
+        self.assertIn("Maria Elena Perez", res_verified["review_label"])
+        self.assertIn("Spanish", res_verified["review_label"])
+        self.assertIsNone(res_verified["fail_closed_reason"])
+
+        # End-to-end render_job + CLI render roundtrip with universal input & attribution
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "jobs"
+            jdir = root / "20261225_recorder_test"
+            jdir.mkdir(parents=True)
+            turns = [{"turn_id": "T0001", "start": 0.0, "end": 1.8, "cluster_id": "D1", "text": "Good morning.", "word_count": 2}]
+            smap = {"D1": {"cluster_id": "D1", "court_label": "SPEAKER 1", "confidence": "high"}}
+            jmeta = {
+                "job_id": "20261225_recorder_test",
+                "profile": "dual",
+                "primary_pass": "parakeet_tdt",
+                "probe": {"path": str(Path(tmp) / "Recorder_20261225.m4a"), "duration_seconds": 1.8},
+                "system_specs": {},
+                "passes": [],
+                "metadata": {},
+            }
+            (jdir / "turns.json").write_text(json.dumps(turns), encoding="utf-8")
+            (jdir / "speaker_map.json").write_text(json.dumps(smap), encoding="utf-8")
+            (jdir / "job.json").write_text(json.dumps(jmeta), encoding="utf-8")
+
+            jm = JobManager(root_dir=root)
+            rendered = jm.render_job(
+                "20261225_recorder_test",
+                formats=["pdf", "docx", "md", "txt", "timestamped_md"],
+                metadata={
+                    "transcribed_by": "Studio CSR Desk",
+                    "translated_to": "Spanish",
+                    "translated_by": "Bilingual Review Unit",
+                    "reviewer_name": "Carlos Ruiz",
+                    "reviewer_license": "FED-INTERP-881",
+                    "review_status": "translator_reviewed_official",
+                },
+            )
+            self.assertEqual(rendered["attribution"]["source_kind"], "google_recorder")
+            self.assertEqual(rendered["attribution"]["effective_review_status"], "translator_reviewed_official")
+            md_txt = Path(rendered["files"]["md"]).read_text(encoding="utf-8")
+            self.assertIn("Studio CSR Desk", md_txt)
+            self.assertIn("Carlos Ruiz", md_txt)
+            self.assertIn("google_recorder", md_txt)
+
+            # CLI fail-closed test on a fresh unreviewed job without reviewer_name
+            jdir2 = root / "20261225_unreviewed_test"
+            jdir2.mkdir(parents=True)
+            (jdir2 / "turns.json").write_text(json.dumps(turns), encoding="utf-8")
+            (jdir2 / "speaker_map.json").write_text(json.dumps(smap), encoding="utf-8")
+            (jdir2 / "job.json").write_text(json.dumps({**jmeta, "job_id": "20261225_unreviewed_test"}), encoding="utf-8")
+            rc = cli_main(
+                [
+                    "render",
+                    str(jdir2),
+                    "--formats",
+                    "md",
+                    "--source-kind",
+                    "universal_audio",
+                    "--review-status",
+                    "csr_reviewed",
+                ]
+            )
+            self.assertEqual(rc, 0)
+            after_cli_meta = json.loads((jdir2 / "job.json").read_text(encoding="utf-8"))
+            self.assertEqual(after_cli_meta["attribution"]["effective_review_status"], "draft_unofficial")
+            self.assertIsNotNone(after_cli_meta["attribution"]["fail_closed_reason"])
+            self.assertTrue(Path(rendered["files"]["pdf"]).exists())
+            self.assertTrue(Path(rendered["files"]["docx"]).exists())
+
 
 if __name__ == "__main__":
     unittest.main()

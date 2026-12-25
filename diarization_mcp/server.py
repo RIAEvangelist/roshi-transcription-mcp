@@ -18,6 +18,8 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
+from . import LICENSE_SPDX, OPTIONAL_BUNDLE_SKU_ID, SERVICE_ID, SKU_ID, SUPPORTED_SOURCE_KINDS, __version__
+
 from .accounts import (
     AccountNotFoundError,
     add_label,
@@ -92,7 +94,20 @@ mcp = MCPServer(
 def diarization_doctor(profile: str = "dual") -> dict[str, Any]:
     """Return full local runtime and model readiness report (plus missing dependency alerts if any)."""
     env = inspect_runtime(profile=profile)
-    return env.to_dict()
+    payload = env.to_dict()
+    payload.update(
+        {
+            "service_id": SERVICE_ID,
+            "version": __version__,
+            "sku": SKU_ID,
+            "optional_bundle_sku": OPTIONAL_BUNDLE_SKU_ID,
+            "standalone_mode": True,
+            "requires_ftr_mcp": False,
+            "license_spdx": LICENSE_SPDX,
+            "supported_source_kinds": list(SUPPORTED_SOURCE_KINDS),
+        }
+    )
+    return payload
 
 
 @mcp.tool(
@@ -426,6 +441,14 @@ def transcribe_and_diarize(
     render_formats: list[str] | None = None,
     show_status_badge: bool | None = None,
     status_banner: str | None = None,
+    source_kind: str | None = None,
+    prepared_by: str | None = None,
+    transcribed_by: str | None = None,
+    translated_to: str | None = None,
+    translated_by: str | None = None,
+    reviewer_name: str | None = None,
+    reviewer_license: str | None = None,
+    review_status: str | None = None,
     metadata: dict[str, Any] | None = None,
     output_dir: str | None = None,
     job_name: str | None = None,
@@ -436,13 +459,25 @@ def transcribe_and_diarize(
     If NeMo-Speech.cpp or FFmpeg is missing (or model pull fails), returns a structured
     `status='missing_dependencies'` alert telling the calling model exactly what is missing
     and how to install it via `setup_dependencies(...)` (or set `auto_install_runtime=True`).
-    Set `show_status_badge=False` to omit the Page 1 cover badge, or `status_banner="..."` to customize its text.
+    Set `show_status_badge=False` to omit the Page 1 cover badge, `status_banner="..."` to customize its text,
+    and configure `transcribed_by` / translator-review fields (`translated_to`, `translated_by`, `reviewer_name`,
+    `reviewer_license`, `review_status`) cleanly without altering non-destructive raw transcripts.
     """
     merged_meta = dict(metadata or {})
-    if show_status_badge is not None:
-        merged_meta["show_status_badge"] = show_status_badge
-    if status_banner is not None:
-        merged_meta["status_banner"] = status_banner
+    for key, val in (
+        ("show_status_badge", show_status_badge),
+        ("status_banner", status_banner),
+        ("source_kind", source_kind),
+        ("prepared_by", prepared_by),
+        ("transcribed_by", transcribed_by),
+        ("translated_to", translated_to),
+        ("translated_by", translated_by),
+        ("reviewer_name", reviewer_name),
+        ("reviewer_license", reviewer_license),
+        ("review_status", review_status),
+    ):
+        if val is not None:
+            merged_meta[key] = val
     try:
         return jobs.create_and_run_job(
             audio_path,
@@ -855,27 +890,39 @@ def render_court_transcript(
     include_provenance_page: bool | None = None,
     include_system_specs: bool | None = None,
     include_model_details: bool | None = None,
+    source_kind: str | None = None,
     prepared_by: str | None = None,
+    transcribed_by: str | None = None,
+    translated_to: str | None = None,
+    translated_by: str | None = None,
+    reviewer_name: str | None = None,
+    reviewer_license: str | None = None,
+    review_status: str | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Generate court-reporter formatted output documents from a saved job without re-running ASR.
 
-    All provenance/badge/hardware/model fields are independently toggleable so a CSR or human
-    reviewer who audits and edits a transcript can customize every cover/provenance detail.
+    All provenance/badge/hardware/model/CSR/translator-review fields are independently configurable,
+    while failing closed to UNOFFICIAL draft status if reviewed status is requested without `reviewer_name`.
     """
     merged = dict(metadata or {})
-    if show_status_badge is not None:
-        merged["show_status_badge"] = show_status_badge
-    if status_banner is not None:
-        merged["status_banner"] = status_banner
-    if include_provenance_page is not None:
-        merged["include_provenance_page"] = include_provenance_page
-    if include_system_specs is not None:
-        merged["include_system_specs"] = include_system_specs
-    if include_model_details is not None:
-        merged["include_model_details"] = include_model_details
-    if prepared_by is not None:
-        merged["prepared_by"] = prepared_by
+    for key, val in (
+        ("show_status_badge", show_status_badge),
+        ("status_banner", status_banner),
+        ("include_provenance_page", include_provenance_page),
+        ("include_system_specs", include_system_specs),
+        ("include_model_details", include_model_details),
+        ("source_kind", source_kind),
+        ("prepared_by", prepared_by),
+        ("transcribed_by", transcribed_by),
+        ("translated_to", translated_to),
+        ("translated_by", translated_by),
+        ("reviewer_name", reviewer_name),
+        ("reviewer_license", reviewer_license),
+        ("review_status", review_status),
+    ):
+        if val is not None:
+            merged[key] = val
     return jobs.render_job(
         job_id,
         formats=formats,

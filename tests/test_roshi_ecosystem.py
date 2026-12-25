@@ -126,6 +126,23 @@ class TestRoshiEcosystem(unittest.TestCase):
         self.assertIsNone(res)
         self.assertEqual(seen_urls, ["https://roshi.board.local/api/health"])
 
+    def test_standalone_sku_decoupled_doctor_and_commercial_license(self) -> None:
+        from diarization_mcp import LICENSE_SPDX, OPTIONAL_BUNDLE_SKU_ID, SKU_ID
+        from diarization_mcp.server import diarization_doctor
+
+        self.assertEqual(SKU_ID, "standalone-roshi-transcription-mcp")
+        self.assertEqual(OPTIONAL_BUNDLE_SKU_ID, "bundle-csr-ftr-transcription")
+        self.assertEqual(LICENSE_SPDX, "MIT")
+        doc = diarization_doctor()
+        self.assertEqual(doc["sku"], "standalone-roshi-transcription-mcp")
+        self.assertEqual(doc["optional_bundle_sku"], "bundle-csr-ftr-transcription")
+        self.assertTrue(doc["standalone_mode"])
+        self.assertFalse(doc["requires_ftr_mcp"])
+        repo = Path(__file__).resolve().parent.parent
+        comm = (repo / "COMMERCIAL-LICENSE.md").read_text(encoding="utf-8")
+        self.assertIn("standalone-roshi-transcription-mcp", comm)
+        self.assertIn("bundle-csr-ftr-transcription", comm)
+
 
 if __name__ == "__main__":
     unittest.main()
