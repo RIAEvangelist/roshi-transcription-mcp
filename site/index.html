@@ -25,7 +25,7 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_to_content">Skip to content</a>
 
   <header class="site-header">
     <div class="header-inner">
@@ -35,17 +35,17 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <ul>
-          <li><a href="index.html" aria-current="page">Overview</a></li>
-          <li><a href="benchmarks.html">Courtroom Benchmark</a></li>
-          <li><a href="workflows.html">Courtroom Workflows</a></li>
-          <li><a href="tools.html">17 MCP Tools &amp; Tech</a></li>
+          <li><a href="index.html" aria-current="page" data-i18n="nav_overview">Overview</a></li>
+          <li><a href="benchmarks.html" data-i18n="nav_benchmarks">Courtroom Benchmark</a></li>
+          <li><a href="workflows.html" data-i18n="nav_workflows">Courtroom Workflows</a></li>
+          <li><a href="tools.html" data-i18n="nav_tools">17 MCP Tools &amp; Tech</a></li>
           <li><a href="https://github.com/RIAEvangelist/roshi-transcription-mcp" target="_blank" rel="noreferrer">GitHub ↗</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main id="main-content">
+  <main id="main-content" tabindex="-1">
     <section class="section-shell">
       <figure class="hero-banner">
         <img
@@ -105,14 +105,14 @@
       </p>
 
       <div class="install-tabs" role="tablist" aria-label="Choose your AI assistant">
-        <button class="install-tab" type="button" role="tab" aria-selected="true" data-install-tab="antigravity">Antigravity (Easiest)</button>
-        <button class="install-tab" type="button" role="tab" aria-selected="false" data-install-tab="codex">OpenAI Codex</button>
-        <button class="install-tab" type="button" role="tab" aria-selected="false" data-install-tab="claude">Claude Code / Cursor</button>
-        <button class="install-tab" type="button" role="tab" aria-selected="false" data-install-tab="standalone">Windows / macOS / Linux Script</button>
+        <button id="install-tab-antigravity" class="install-tab" type="button" role="tab" aria-selected="true" aria-controls="install-panel-antigravity" tabindex="0" data-install-tab="antigravity">Antigravity (Easiest)</button>
+        <button id="install-tab-codex" class="install-tab" type="button" role="tab" aria-selected="false" aria-controls="install-panel-codex" tabindex="-1" data-install-tab="codex">OpenAI Codex</button>
+        <button id="install-tab-claude" class="install-tab" type="button" role="tab" aria-selected="false" aria-controls="install-panel-claude" tabindex="-1" data-install-tab="claude">Claude Code / Cursor</button>
+        <button id="install-tab-standalone" class="install-tab" type="button" role="tab" aria-selected="false" aria-controls="install-panel-standalone" tabindex="-1" data-install-tab="standalone">Windows / macOS / Linux Script</button>
       </div>
 
       <!-- Antigravity Tab -->
-      <div class="install-panel" data-install-panel="antigravity">
+      <div id="install-panel-antigravity" class="install-panel" role="tabpanel" aria-labelledby="install-tab-antigravity" tabindex="0" data-install-panel="antigravity">
         <div class="grid-2">
           <article class="card card-warm">
             <span class="role-tag">Option A · Ask Antigravity To Install It For You</span>
@@ -144,7 +144,7 @@ cd roshi-transcription-mcp
       </div>
 
       <!-- Codex Tab -->
-      <div class="install-panel" data-install-panel="codex" hidden>
+      <div id="install-panel-codex" class="install-panel" role="tabpanel" aria-labelledby="install-tab-codex" tabindex="-1" data-install-panel="codex" hidden>
         <div class="grid-2">
           <article class="card card-warm">
             <span class="role-tag">Recommended · One-Line Codex Setup</span>
@@ -172,7 +172,7 @@ cd roshi-transcription-mcp
       </div>
 
       <!-- Claude Code / Cursor Tab -->
-      <div class="install-panel" data-install-panel="claude" hidden>
+      <div id="install-panel-claude" class="install-panel" role="tabpanel" aria-labelledby="install-tab-claude" tabindex="-1" data-install-panel="claude" hidden>
         <div class="grid-2">
           <article class="card card-warm">
             <span class="role-tag">Claude Code One-Liner</span>
@@ -203,7 +203,7 @@ cd roshi-transcription-mcp
       </div>
 
       <!-- Standalone Tab -->
-      <div class="install-panel" data-install-panel="standalone" hidden>
+      <div id="install-panel-standalone" class="install-panel" role="tabpanel" aria-labelledby="install-tab-standalone" tabindex="-1" data-install-panel="standalone" hidden>
         <div class="grid-2">
           <article class="card">
             <span class="role-tag">Windows (PowerShell)</span>

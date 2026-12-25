@@ -446,6 +446,20 @@ def render_dashboard_html() -> str:
       padding: 24px 18px 48px;
     }}
     .wrap {{ max-width: 1040px; margin: 0 auto; }}
+    .skip-link {{
+      position: absolute; top: -64px; inset-inline-start: 16px; z-index: 950;
+      padding: 8px 14px; border-radius: 8px; background: var(--gold); color: #060d18;
+      font-weight: 700; font-size: 0.86rem; text-decoration: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5); transition: top 120ms ease;
+    }}
+    .skip-link:focus, .skip-link:focus-visible {{ top: 12px; text-decoration: none; }}
+    .sr-only {{
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }}
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {{
+      outline: 2px solid var(--cyan); outline-offset: 2px;
+    }}
     .topbar {{
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 16px; padding: 18px 22px; border-radius: 16px;
@@ -614,10 +628,12 @@ def render_dashboard_html() -> str:
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="wrap">
+    <header>
     <div class="topbar">
       <div class="brand">
-        <img src="/assets/logo.png" alt="{title_esc}" onerror="this.style.display='none'">
+        <img src="/assets/logo.png" alt="" onerror="this.style.display='none'">
         <div>
           <h1>{title_esc}</h1>
           <div class="sub">{sub_esc}</div>
@@ -629,6 +645,8 @@ def render_dashboard_html() -> str:
         <button type="button" class="sm" onclick="refreshState()">Refresh</button>
       </div>
     </div>
+    </header>
+    <main id="main-content" tabindex="-1">
 
     <div id="loader" class="mokugyo-loader active" aria-live="polite">
       <div class="mokugyo-stage">
@@ -663,7 +681,7 @@ def render_dashboard_html() -> str:
           <div class="muted" style="font-weight:600; color:#fff;">Intranet (LAN) Access URLs</div>
           <ul id="lan-urls" class="url-list"></ul>
         </div>
-        <div id="status-toast" class="toast"></div>
+        <div id="status-toast" class="toast" role="status" aria-live="polite"></div>
       </div>
 
       <div class="card">
@@ -703,7 +721,7 @@ def render_dashboard_html() -> str:
         <span id="acct-active-chip" class="chip">Loading</span>
       </div>
       <div id="acct-list" class="acct-list"></div>
-      <div id="acct-toast" class="toast"></div>
+      <div id="acct-toast" class="toast" role="status" aria-live="polite"></div>
     </div>
 
     <div id="add-account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-acct-heading">
@@ -760,9 +778,36 @@ def render_dashboard_html() -> str:
       <p class="muted" style="margin-top:12px;"><strong>3. Remote Streamable HTTP MCP client (Hermes, Codex, Claude, Cursor, Antigravity):</strong></p>
       <div id="mcp-snippet" class="codebox">{cli_esc} hosting serve --mcp-http --intranet</div>
     </div>
+    </main>
   </div>
 
   <script>
+    function syncSanctuaryDocumentLocale() {{
+      const root = document.documentElement;
+      if (!root) return;
+      let lang = '';
+      try {{
+        const q = new URLSearchParams(window.location.search || '').get('lang') || '';
+        if (q.trim()) lang = q.trim();
+      }} catch {{}}
+      if (!lang && Array.isArray(navigator.languages) && navigator.languages.length) {{
+        lang = String(navigator.languages[0] || '');
+      }}
+      if (!lang && navigator.language) lang = String(navigator.language);
+      let base = 'en';
+      if (lang) {{
+        try {{
+          base = (typeof Intl !== 'undefined' && Intl.Locale)
+            ? (new Intl.Locale(lang).language || 'en')
+            : lang.toLowerCase().split(/[-_]/)[0];
+        }} catch {{
+          base = lang.toLowerCase().split(/[-_]/)[0] || 'en';
+        }}
+      }}
+      root.setAttribute('lang', base || 'en');
+      root.setAttribute('dir', base === 'ar' ? 'rtl' : 'ltr');
+    }}
+    syncSanctuaryDocumentLocale();
     let currentState = null;
 
     function getStoredToken() {{
