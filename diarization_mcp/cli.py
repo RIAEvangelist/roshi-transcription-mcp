@@ -99,6 +99,13 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--no-badge", action="store_true", help="Omit the cover page status badge")
     p_run.add_argument("--badge-text", default=None, help="Custom cover badge text (default: AUTOMATED TRANSCRIPT)")
     p_run.add_argument("--prepared-by", default=None, help="Custom Prepared By text on cover/provenance")
+    p_run.add_argument("--source-kind", default=None, help="Input source category (universal_audio, google_recorder, ftr_export, document_transcript)")
+    p_run.add_argument("--transcribed-by", default=None, help="CSR or transcription studio attribution")
+    p_run.add_argument("--translated-to", default=None, help="Target language if translated/bilingual review")
+    p_run.add_argument("--translated-by", default=None, help="Translator or studio name")
+    p_run.add_argument("--reviewer-name", default=None, help="Human CSR or certified translator reviewer name")
+    p_run.add_argument("--reviewer-license", default=None, help="Reviewer certification / CSR or court interpreter license ID")
+    p_run.add_argument("--review-status", choices=["draft_unofficial", "csr_reviewed", "translator_reviewed_official"], default=None, help="Review status (fails closed to draft_unofficial unless --reviewer-name is set)")
     p_run.add_argument("--no-provenance", action="store_true", help="Omit the end provenance page")
     p_run.add_argument("--no-system-specs", action="store_true", help="Omit GPU/CPU/OS specs on provenance page")
     p_run.add_argument("--no-model-details", action="store_true", help="Omit ASR/diarization model pass details on provenance page")
@@ -116,6 +123,13 @@ def main(argv: list[str] | None = None) -> int:
     p_render.add_argument("--no-badge", action="store_true", help="Omit the cover page status badge")
     p_render.add_argument("--badge-text", default=None, help="Custom cover badge text (default: AUTOMATED TRANSCRIPT)")
     p_render.add_argument("--prepared-by", default=None, help="Custom Prepared By text")
+    p_render.add_argument("--source-kind", default=None, help="Input source category (universal_audio, google_recorder, ftr_export, document_transcript)")
+    p_render.add_argument("--transcribed-by", default=None, help="CSR or transcription studio attribution")
+    p_render.add_argument("--translated-to", default=None, help="Target language if translated/bilingual review")
+    p_render.add_argument("--translated-by", default=None, help="Translator or studio name")
+    p_render.add_argument("--reviewer-name", default=None, help="Human CSR or certified translator reviewer name")
+    p_render.add_argument("--reviewer-license", default=None, help="Reviewer certification / CSR or court interpreter license ID")
+    p_render.add_argument("--review-status", choices=["draft_unofficial", "csr_reviewed", "translator_reviewed_official"], default=None, help="Review status (fails closed to draft_unofficial unless --reviewer-name is set)")
     p_render.add_argument("--no-provenance", action="store_true", help="Omit the end provenance page")
     p_render.add_argument("--no-system-specs", action="store_true", help="Omit GPU/CPU/OS specs")
     p_render.add_argument("--no-model-details", action="store_true", help="Omit model pass details")
@@ -312,7 +326,14 @@ def main(argv: list[str] | None = None) -> int:
                 "include_timestamps": args.timestamps,
                 "show_status_badge": False if args.no_badge else None,
                 "status_banner": args.badge_text,
+                "source_kind": args.source_kind,
                 "prepared_by": args.prepared_by,
+                "transcribed_by": args.transcribed_by,
+                "translated_to": args.translated_to,
+                "translated_by": args.translated_by,
+                "reviewer_name": args.reviewer_name,
+                "reviewer_license": args.reviewer_license,
+                "review_status": args.review_status,
                 "include_provenance_page": False if args.no_provenance else None,
                 "include_system_specs": False if args.no_system_specs else None,
                 "include_model_details": False if args.no_model_details else None,
@@ -354,6 +375,17 @@ def main(argv: list[str] | None = None) -> int:
             meta["show_status_badge"] = True
         if args.prepared_by:
             meta["prepared_by"] = args.prepared_by
+        for key, val in (
+            ("source_kind", args.source_kind),
+            ("transcribed_by", args.transcribed_by),
+            ("translated_to", args.translated_to),
+            ("translated_by", args.translated_by),
+            ("reviewer_name", args.reviewer_name),
+            ("reviewer_license", args.reviewer_license),
+            ("review_status", args.review_status),
+        ):
+            if val is not None:
+                meta[key] = val
         if args.no_provenance:
             meta["include_provenance_page"] = False
         if args.no_system_specs:

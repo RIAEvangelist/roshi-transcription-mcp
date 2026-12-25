@@ -140,7 +140,7 @@
             <tr data-tool-row><td><code>apply_corrections</code></td><td>Corrections</td><td>Applies non-destructive wording or speaker edits to specific turn IDs while preserving <code>raw_text</code> and timestamped <code>correction_history</code>.</td></tr>
             <tr data-tool-row><td><code>replace_transcript_terms</code></td><td>Corrections</td><td>Global find/replace for recurring misspellings or misheard names across an entire job with <code>dry_run</code> preview and auto re-render.</td></tr>
             <tr data-tool-row><td><code>search_transcript</code></td><td>Search</td><td>Searches turns by keyword, regex, speaker name/cluster, time window, or model disagreement (<code>uncertain_only=True</code>) with surrounding context.</td></tr>
-            <tr data-tool-row><td><code>render_court_transcript</code></td><td>Output</td><td>Instantly renders/re-renders court PDF, DOCX, line-numbered MD/TXT, timestamped MD, SRT, and VTT with full CSR toggles (badge, provenance, system specs, model details, <code>prepared_by</code>).</td></tr>
+            <tr data-tool-row><td><code>render_court_transcript</code></td><td>Output</td><td>Instantly renders/re-renders court PDF, DOCX, line-numbered MD/TXT, timestamped MD, SRT, and VTT with full CSR/studio (<code>transcribed_by</code>, <code>prepared_by</code>, <code>source_kind</code>) and translator-review (<code>translated_to</code>, <code>translated_by</code>, <code>reviewer_name</code>, <code>reviewer_license</code>, <code>review_status</code>) attribution toggles + fail-closed UNOFFICIAL protection.</td></tr>
           </tbody>
         </table>
       </div>

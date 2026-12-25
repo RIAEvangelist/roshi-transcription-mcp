@@ -55,7 +55,7 @@ No cloud uploads. No per-minute SaaS billing. No confidential, sealed, juvenile,
 
 | Audience | What You Get Out of the Box |
 |---|---|
-| **Court Reporters (CSRs) & Transcriptionists** | Turn hours of courtroom FTR/digital recordings into clean, **25- or 28-line bordered Courier monospace drafts** (PDF & editable DOCX) with **exact shared `Page:Line` Word Indexes**, speaker attribution, instant audio playback of any turn or phrase (`listen_to_section`), one-command word/speaker fixes, and **fully toggleable** cover badges, `Prepared By` lines, system specs, and provenance pages so your final reviewed transcript matches your exact certification standards. |
+| **Court Reporters (CSRs), Studios &amp; Translators** | Run **100% standalone (`standalone-roshi-transcription-mcp`)** on any audio, video, Google Recorder `.m4a`, or courtroom stem export—zero dependency on FTR. Turn recordings into clean, **25- or 28-line bordered Courier monospace drafts** (PDF &amp; editable DOCX) with **exact shared `Page:Line` Word Indexes**, speaker attribution, instant audio playback (`listen_to_section`), one-command word/speaker fixes, **configurable `transcribed_by` / `prepared_by` attribution**, and **translator-review workflows** (`translated_to`, `translated_by`, `reviewer_name`, `reviewer_license`, `review_status` with automatic fail-closed `UNOFFICIAL` protection until a named human reviewer is supplied). Optional `.trm` multi-channel pairing is available via `bundle-csr-ftr-transcription`. |
 | **Pro Se Litigants & Legal Aid** | Transcribe hearings, settlement conferences, phone calls, and depositions locally on your own computer. Automatically identify who is speaking by **name, title, or both** (`THE COURT`, `THE CLERK`, `MR. MILLER`, `MS. BORGES`), clip any unsure voice to verify who spoke, cite exact `Page:Line` references, and keep every raw ASR pass untouched for auditability. |
 | **Government Agencies & Municipal Courts** | Process public meetings, administrative hearings, and municipal calendars **100% offline/on-premise** with transparent SHA-256 source hashing, non-destructive correction histories, and automatic caption extraction from audio or minute orders. |
 | **Law Enforcement & Investigators** | Transcribe body-worn camera audio, witness interviews, 911/phone recordings, and multi-speaker interrogations locally without uploading sensitive CJIS/investigative audio to third-party APIs. Extract short MP3/WAV clips of unidentified voices (`extract_audio_clip`) and fix recurring name spellings across an entire recording in one step (`replace_transcript_terms`). |
@@ -242,7 +242,7 @@ Some Hugging Face repositories (such as gated NVIDIA diarization/ASR weights or 
 | `apply_corrections` | Non-destructive turn-level wording/speaker edits with full `correction_history` |
 | `replace_transcript_terms` | Global find/replace for recurring misspellings/names with `dry_run` preview & auto re-render |
 | `search_transcript` | Search turns by keyword, regex, speaker, time window, or model disagreement (`uncertain_only=True`) |
-| `render_court_transcript` | Render/re-render court PDF, DOCX, line-numbered MD/TXT, timestamped MD, SRT, and VTT with full toggles |
+| `render_court_transcript` | Render/re-render court PDF, DOCX, line-numbered MD/TXT, timestamped MD, SRT, and VTT with full CSR/studio (`transcribed_by`, `prepared_by`, `source_kind`) &amp; translator-review (`translated_to`, `translated_by`, `reviewer_name`, `reviewer_license`, `review_status`) attribution controls (fail-closed UNOFFICIAL guard when reviewer missing) |
 | `manage_hosting` | Control Local-Only / Intranet (LAN) hosting, Sanctuary Status Dashboard (`https://roshi.transcription.local/`), and Bearer token rotation |
 
 ### Local-Only / Intranet Hosting & Sanctuary Status Dashboard (`https://roshi.transcription.local/`)
@@ -256,9 +256,10 @@ Roshi's Transcription MCP runs over **`stdio`** by default in strict **`local_on
 
 ---
 
-## License
+## License &amp; Commercial SKUs
 
-MIT License — see [LICENSE](LICENSE). Built by **RIAEvangelist (Roshi)**.
+- **Open Source License:** MIT License — see [LICENSE](LICENSE). Built by **RIAEvangelist (Roshi)**.
+- **Commercial Licensing &amp; Standalone SKUs (`standalone-roshi-transcription-mcp` / optional `bundle-csr-ftr-transcription`):** Runs 100% standalone across all audio, Recorder, and transcript inputs without bundling `roshi-ftr-mcp`. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
 
 <!-- ROSHI-ECOSYSTEM-INTEGRATION -->
 <!-- ROSHI-AGENT-BOARD-HERMES-V2 -->
